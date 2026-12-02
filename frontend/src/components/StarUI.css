@@ -1,0 +1,127 @@
+
+/* Star search container */
+.star-search {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  width: 300px;
+  z-index: 10;
+  color: white;
+}
+
+/* Search input */
+.star-search label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+
+.star-search input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  background-color: #1a2233;
+  border: 1px solid #465572;
+  border-radius: 6px;
+  color: white;
+}
+
+/* Search results dropdown */
+.star-search-results {
+  margin-top: 5px;
+  max-height: 250px;
+  overflow-y: auto;
+  background-color: #1a2233;
+  border: 1px solid #465572;
+  border-radius: 6px;
+}
+
+.star-search-result {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  background-color: transparent;
+  border: none;
+  color: white;
+  text-align: left;
+  cursor: pointer;
+}
+
+.star-search-result:hover {
+  background-color: #344461;
+}
+
+.star-search-id {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #aebbd0;
+}
+
+.star-search-results p {
+  padding: 12px;
+}
+
+/* Selected star information sidebar */
+.star-sidebar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 320px;
+  max-width: 85vw;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 24px;
+  background-color: #151e30;
+  color: white;
+  overflow-y: auto;
+  z-index: 10;
+  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.5);
+}
+
+/* Sidebar title and close button */
+.star-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.star-sidebar-header button {
+  background-color: transparent;
+  border: none;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* Star information fields */
+.star-sidebar-details {
+  margin-top: 20px;
+}
+
+.star-sidebar-details p {
+  margin-bottom: 15px;
+}
+
+.star-sidebar-details strong {
+  color: #aebbd0;
+}
+
+/* Star description */
+.star-sidebar-description {
+  margin-top: 25px;
+  line-height: 1.5;
+}
+
+/* Adjust the sidebar and search on smaller screens */
+@media (max-width: 600px) {
+  .star-search {
+    width: calc(100vw - 40px);
+  }
+
+  .star-sidebar {
+    top: 90px;
+    height: calc(100% - 90px);
+  }
+}

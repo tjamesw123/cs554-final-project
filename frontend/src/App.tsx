@@ -98,7 +98,7 @@ function App() {
         <OrbitControls />
         <axesHelper args={[5]} />
         <Perf />
-      </Canvas>,
+      </Canvas>
     </>
   )
 }

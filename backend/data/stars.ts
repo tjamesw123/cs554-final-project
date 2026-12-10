@@ -86,7 +86,3 @@ export const parseCsv = async () => {
     }
 };
 
-
-export const parseSpectrum = async () => {
-
-}

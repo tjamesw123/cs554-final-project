@@ -3,17 +3,18 @@
 // for each object map their coords, 
 // insert chunk into database
 // 
+import {users, stars} from '../config/mongoCollections.js';
 import fs from "node:fs";
 import {parse} from "csv-parse";
-import { ObjectId } from "mongodb";
+import {ObjectId} from 'mongodb';
+import { type PushOperator } from 'mongodb';
+import * as userData from './users.ts';
+import * as helpers from './helpers.ts';
 
 export const parseCsv = async () => {
     /* Let the parser know how our data is set up */
     interface starCSV {
         _id: ObjectId;
-        x: number,
-        y: number,
-        z: number,
         categories: string,
         gaia_id: string,
         id_2mass: string,
@@ -21,7 +22,6 @@ export const parseCsv = async () => {
         simbad_xmatch: string,
         simbad_common: string,
         simbad_spt: string,
-        flythrucode: string,
         g: number,
         m: number,
         b_r: number,
@@ -68,7 +68,7 @@ export const parseCsv = async () => {
                 
             }
             if (key.column === "simbad_spt") {
-                if (!([..."OBAFGKMLTYD"].some(c => value.includes(c)))) {
+                if (!([..."OBAFGKMLTYDC"].some(c => value.toUpperCase().includes(c)))) {
                     console.error(`SPT: \'${value}\'`);
                     return null;
                 }
@@ -81,8 +81,21 @@ export const parseCsv = async () => {
     for await (const record of theParser) {
         const data = record as starCSV;
         data._id = new ObjectId();
-        console.log(data);
+        // console.log(data);
         starList.push(data);
     }
 };
 
+/* Get star by ID. Assumes ObjectId. */
+export const getStarById = async (theId: ObjectId) => {
+    const cleanId = helpers.checkId(theId);
+
+    const starCollection = await stars();
+    const theStar = await starCollection?.findOne({_id: cleanId});
+    if (!theStar) {
+        throw new Error(`Stars: Star with id \"${theId}\"not found.`);
+    }
+
+    /* Only return the valid fields; i.e., not the password! */
+    return theStar;
+};

@@ -17,3 +17,4 @@ const getCollectionFn = (collection: string) => {
 };
 
 export const users = getCollectionFn('users');
+export const stars = getCollectionFn('stars');

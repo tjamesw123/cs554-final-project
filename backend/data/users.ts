@@ -1,7 +1,8 @@
-import {users} from '../config/mongoCollections.js';
+import {users, stars} from '../config/mongoCollections.js';
 import {ObjectId} from 'mongodb';
 import bcrypt from 'bcryptjs';
 import * as helpers from './helpers.ts';
+import * as starData from './stars.ts';
 
 const SALT_ROUNDS = 12;
 

@@ -3,7 +3,7 @@
 // for each object map their coords, 
 // insert chunk into database
 // 
-import {users, stars} from '../config/mongoCollections.js';
+import {users, stars} from '../config/mongoCollections.ts';
 import fs from "node:fs";
 import {parse} from "csv-parse";
 import {ObjectId} from 'mongodb';

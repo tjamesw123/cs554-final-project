@@ -1,4 +1,4 @@
-import {users, stars} from '../config/mongoCollections.js';
+import {users, stars} from '../config/mongoCollections.ts';
 import {ObjectId} from 'mongodb';
 import bcrypt from 'bcryptjs';
 import * as helpers from './helpers.ts';

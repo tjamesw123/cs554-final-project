@@ -1,4 +1,3 @@
-import { integer } from '@elastic/elasticsearch/lib/api/types';
 import {ObjectId} from 'mongodb';
 /**
  * helpers.ts

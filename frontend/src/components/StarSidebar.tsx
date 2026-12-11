@@ -1,7 +1,7 @@
 
 import './StarUI.css';
 
-export interface Star {
+export interface StarInterface {
   id: string;
   gaiaId?: string;
   name: string;
@@ -12,7 +12,7 @@ export interface Star {
 }
 
 interface StarSidebarProps {
-  star: Star | null;
+  star: StarInterface | null;
   onClose: () => void;
 }
 

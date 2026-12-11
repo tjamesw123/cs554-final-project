@@ -1,11 +1,11 @@
 
 import {useState} from 'react';
-import type {Star} from './StarSidebar.tsx';
+import type {StarInterface} from './StarSidebar.tsx';
 import './StarUI.css';
 
 interface StarSearchProps {
-  stars: Star[];
-  onSelectStar: (star: Star) => void;
+  stars: StarInterface[];
+  onSelectStar: (star: StarInterface) => void;
 }
 
 function StarSearch(props: StarSearchProps) {
@@ -30,7 +30,7 @@ function StarSearch(props: StarSearchProps) {
   };
 
   // pass the selected star to the parent component
-  const handleSelectStar = (star: Star) => {
+  const handleSelectStar = (star: StarInterface) => {
     props.onSelectStar(star);
     setSearchTerm('');
   };

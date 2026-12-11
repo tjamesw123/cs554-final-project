@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Canvas, useFrame, type ThreeElements } from '@react-three/fiber'
-import { Stats, OrbitControls, Bvh} from '@react-three/drei'
-import {Stars} from './rendering.tsx'
+import { Stats, OrbitControls, Bvh, CameraControls, Grid, Instance, Instances} from '@react-three/drei'
+// import { Grid, Center, AccumulativeShadows, RandomizedLight, Environment, useGLTF, CameraControls } from '@react-three/drei'
+import * as THREE from 'three'
+import {Star, Stars} from './rendering.tsx'
 import StarSearch from './components/StarSearch'; 
 import StarSidebar from './components/StarSidebar'
-import type {Star} from './components/StarSidebar'
+import type {StarInterface} from './components/StarSidebar'
 
 import {Bloom, EffectComposer} from '@react-three/postprocessing'
 import { KernelSize, Resolution } from 'postprocessing'
@@ -16,8 +18,10 @@ import { data } from './store'
 
 import { Perf } from 'r3f-perf'
 
+
+
 //temp star data
-const stars: Star[] = [
+const stars: StarInterface[] = [
   {
     id: '1',
     name: 'Sirius',
@@ -43,8 +47,11 @@ function App() {
   const [count, setCount] = useState(0); 
   const [enabledBloom, setEnabledBloom] = useState(true);
   const { range } = useControls({ range: { value: 100, min: 0, max: 300, step: 10 } });
+
+  const cameraControlsRef = useRef<CameraControls>(null);
+
   // Keep track of the star selected from the search results
-  const [selectedStar, setSelectedStar] = useState<Star | null>(null);
+  const [selectedStar, setSelectedStar] = useState<StarInterface | null>(null);
   return (
     <> 
     {/* Search through the available stars and update the selected star */}
@@ -75,7 +82,13 @@ function App() {
 
       <div className="ticks"></div>
       <section id="spacer"></section>
-      <Canvas gl={{ antialias: false }} > 
+      <Canvas 
+        gl={{ antialias: false }} 
+        camera={{
+          near: 0.1,
+          far: 1000.0
+        }}
+      > 
          <EffectComposer>
           {enabledBloom ?
           <Bloom
@@ -92,10 +105,19 @@ function App() {
         </EffectComposer>
 
         <Bvh firstHitOnly>
-          <Stars data={data} range={data.length} />
+          <Instances>
+            <sphereGeometry args={[0.45, 16, 16]} />
+            <meshBasicMaterial color={[1,1,1]} toneMapped={false} />
+            <Star key={"sun"}
+              cameraControlsRef={cameraControlsRef}
+              starColor={new THREE.Color( 1, 0.945, 0.918 )}
+              position={[0,0,0]}
+            />
+          </Instances>
+          <Stars data={data} limit={data.length} cameraControlsRef={cameraControlsRef}/>
         </Bvh>
         
-        <OrbitControls />
+        <CameraControls ref={cameraControlsRef} />
         <axesHelper args={[5]} />
         <Perf />
       </Canvas>,

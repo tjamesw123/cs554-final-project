@@ -1,8 +1,8 @@
 import * as THREE from 'three'
-import React, { useRef, useState, useMemo, useEffect } from 'react'
+import React, { useRef, useState, useMemo, useEffect, type Ref, type RefObject } from 'react'
 import { Canvas, useFrame, type ThreeElement, type ThreeElements } from '@react-three/fiber'
 import { Instance, InstancedAttribute, Instances} from '@react-three/drei'
-import type { PositionMesh } from '@react-three/drei'
+import type { CameraControls, PositionMesh } from '@react-three/drei'
 
 export function Box(props: ThreeElements['mesh']) {
     const meshRef = useRef<THREE.Mesh>(null!);
@@ -46,50 +46,52 @@ export function Sphere(props: ThreeElements['mesh']) {
 import type { Vector3Tuple } from 'three'
 
 interface DataProps {
-  random: number, starColor: THREE.Color, position: Vector3Tuple, rotation: Vector3Tuple
+  starColor: THREE.Color, position: Vector3Tuple
 }
 
 interface StarsProps {
   data: DataProps[]
-  range?: number
+  limit?: number
+  cameraControlsRef : RefObject<CameraControls | null>
 }
 
-export function Stars({data, range}: StarsProps) {
+export function Stars({data, limit, cameraControlsRef}: StarsProps) {
   return (
-    <Instances range={range}>
+    <Instances range={10000} limit={limit}>
       <sphereGeometry args={[0.45, 16, 16]} />
       <meshBasicMaterial color={[1,1,1]} toneMapped={false} />
-      
       {data.map((props, i) => (
-        <Star key={i} {...props} />
+        <Star key={i} cameraControlsRef={cameraControlsRef} {...props} />
       ))}
     </Instances>
   )
 }
 
 type StarProps = {
-  random: number
   starColor: THREE.Color
   color?: THREE.Color
   position?: Vector3Tuple
   rotation?: Vector3Tuple
-  scale?: number | Vector3Tuple
+  scale?: number
+  cameraControlsRef?: RefObject<CameraControls | null>
 }
 
-function Star({random, starColor, color = new THREE.Color(), ...props}: StarProps) {
+export function Star({starColor, color = new THREE.Color(), cameraControlsRef, scale, ...props}: StarProps) {
   const ref = useRef<PositionMesh>(null!);
   const [hovered, setHover] = useState(false);
   useFrame((state) => {
     // const t = state.clock.getElapsedTime() + random * 10000
-    ref.current.scale.x = ref.current.scale.y = ref.current.scale.z = THREE.MathUtils.lerp(ref.current.scale.z, hovered ? 1.4 : 1, 0.1)
+    // ref.current.scale.x = ref.current.scale.y = ref.current.scale.z = scale ?? 0.4
+    // ref.current.scale.x = ref.current.scale.y = ref.current.scale.z = THREE.MathUtils.lerp(ref.current.scale.z, scale ?? 1. * 0.4, 0.1)
     ref.current.color.lerp(color.set(hovered ? new THREE.Color( 4.5, 0, 0 ) : starColor), hovered ? 1 : 0.1)
   });
   return (
     <group {...props}>
       <Instance
-        ref={ref} 
-        onPointerOver={(e) => (e.stopPropagation(), setHover(true))} 
-        onPointerOut={(e) => setHover(false)}
+        ref={ref}
+        // onPointerOver={(e) => (e.stopPropagation(), setHover(true))}
+        // onPointerOut={(e) => (e.stopPropagation(), setHover(false))}
+        onClick={(e) => (console.log("Clicked!"), cameraControlsRef?.current?.fitToBox(ref.current, true))}
       />
     </group>
   );

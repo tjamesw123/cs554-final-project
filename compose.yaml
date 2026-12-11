@@ -173,7 +173,7 @@ services:
       - xpack.security.transport.ssl.verification_mode=certificate
       - xpack.license.self_generated.type=${LICENSE}
       - xpack.ml.use_auto_machine_memory_percent=true
-    mem_limit: ${MEM_LIMIT}
+    mem_limit: ${ES_MEM_LIMIT}
     ulimits:
       memlock:
         soft: -1
@@ -214,7 +214,7 @@ services:
       - xpack.security.transport.ssl.verification_mode=certificate
       - xpack.license.self_generated.type=${LICENSE}
       - xpack.ml.use_auto_machine_memory_percent=true
-    mem_limit: ${MEM_LIMIT}
+    mem_limit: ${ES_MEM_LIMIT}
     ulimits:
       memlock:
         soft: -1
@@ -255,7 +255,7 @@ services:
       - xpack.security.transport.ssl.verification_mode=certificate
       - xpack.license.self_generated.type=${LICENSE}
       - xpack.ml.use_auto_machine_memory_percent=true
-    mem_limit: ${MEM_LIMIT}
+    mem_limit: ${ES_MEM_LIMIT}
     ulimits:
       memlock:
         soft: -1
@@ -292,7 +292,7 @@ services:
       - ELASTICSEARCH_PASSWORD=${KIBANA_PASSWORD}
       - ELASTICSEARCH_SSL_CERTIFICATEAUTHORITIES=config/certs/ca/ca.crt
       - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=a7a6311933d3503b89bc2dbc36572c33a6c10925682e591bffcab6911c06786d
-    mem_limit: ${MEM_LIMIT}
+    mem_limit: ${KIBANA_MEM_LIMIT}
     healthcheck:
       test:
         [
@@ -316,18 +316,39 @@ services:
       - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
     entrypoint: >
       bash -c '
+        set -e;
+
         echo "Waiting for Elasticsearch...";
-        until curl -s --cacert config/certs/ca/ca.crt -u "elastic:$${ELASTIC_PASSWORD}" https://es01:9200 >/dev/null; do sleep 5;
+
+        until curl -sS --fail \
+          --cacert config/certs/ca/ca.crt \
+          -u "elastic:$${ELASTIC_PASSWORD}" \
+          https://es01:9200 >/dev/null; do
+          sleep 5;
         done;
 
-        if [ ! -f /shared/api_key ]; then
+        if [ ! -s /shared/api_key ]; then
           echo "Generating API key...";
 
-          curl -s --fail --cacert config/certs/ca/ca.crt -u "elastic:$${ELASTIC_PASSWORD}" -X POST https://es01:9200/_security/api_key -H "Content-Type: application/json" -d "{\"name\":\"application-api-key\",\"expiration\":\"90d\"}" | grep -o "\"encoded\":\"[^\"]*\"" | cut -d "\"" -f 4 > /shared/api_key.tmp;
+          RESPONSE=$$(curl -sS --fail \
+            --cacert config/certs/ca/ca.crt \
+            -u "elastic:$${ELASTIC_PASSWORD}" \
+            -X POST \
+            https://es01:9200/_security/api_key \
+            -H "Content-Type: application/json" \
+            -d "{\"name\":\"application-api-key\",\"expiration\":\"90d\"}");
 
-          test -s /shared/api_key.tmp || exit 1;
+          ENCODED=$$(echo "$$RESPONSE" | grep -o "\"encoded\":\"[^\"]*\"" | cut -d "\"" -f 4);
+
+          if [ -z "$$ENCODED" ]; then
+            echo "ERROR: API key was not returned.";
+            echo "$$RESPONSE";
+            exit 1;
+          fi;
+
+          echo -n "$$ENCODED" > /shared/api_key.tmp;
+          chmod 600 /shared/api_key.tmp;
           mv /shared/api_key.tmp /shared/api_key;
-          chmod 600 /shared/api_key;
         fi;
 
         echo "API key is ready!";

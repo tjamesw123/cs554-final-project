@@ -120,7 +120,7 @@ function App() {
         <CameraControls ref={cameraControlsRef} />
         <axesHelper args={[5]} />
         <Perf />
-      </Canvas>,
+      </Canvas>
     </>
   )
 }

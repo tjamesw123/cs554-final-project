@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react'
+import { useContext, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { Canvas, useFrame, type ThreeElements } from '@react-three/fiber'
 import { Stats, OrbitControls, Bvh, CameraControls, Grid, Instance, Instances} from '@react-three/drei'
 // import { Grid, Center, AccumulativeShadows, RandomizedLight, Environment, useGLTF, CameraControls } from '@react-three/drei'
 import * as THREE from 'three'
-import {Star, Stars} from './rendering.tsx'
+import {Star, StarRefsContext, StarRefsProvider, Stars} from './rendering.tsx'
 import StarSearch from './components/StarSearch'; 
 import StarSidebar from './components/StarSidebar'
 import type {StarInterface} from './components/StarSidebar'
@@ -11,12 +11,13 @@ import type {StarInterface} from './components/StarSidebar'
 import {Bloom, EffectComposer} from '@react-three/postprocessing'
 import { KernelSize, Resolution } from 'postprocessing'
 
-import { useControls } from 'leva'
+import { Leva, useControls } from 'leva'
 
 import './App.css'
-import { data } from './store'
+import { data, type StarData } from './store'
 
 import { Perf } from 'r3f-perf'
+import { ObjectId } from 'bson'
 
 
 
@@ -46,25 +47,32 @@ const stars: StarInterface[] = [
 function App() { 
   const [count, setCount] = useState(0); 
   const [enabledBloom, setEnabledBloom] = useState(true);
-  const { range } = useControls({ range: { value: 100, min: 0, max: 300, step: 10 } });
+  const [enabledProfiler, setEnabledProfiler] = useState(true);
+  // const { range } = useControls({ range: { value: 100, min: 0, max: 300, step: 10 } });
+
+  const { starsRendered } = useControls({ starsRendered: { value: 10000, min: 0, max: 10000, step: 10 } });
 
   const cameraControlsRef = useRef<CameraControls>(null);
 
+  const starRefs = useContext(StarRefsContext);
+  console.log(starRefs)
+
   // Keep track of the star selected from the search results
-  const [selectedStar, setSelectedStar] = useState<StarInterface | null>(null);
+  const [selectedStar, setSelectedStar] = useState<StarData | null>(null);
   return (
     <> 
+    
     {/* Search through the available stars and update the selected star */}
-    <StarSearch
+    {/* <StarSearch
       stars={stars}
       onSelectStar={setSelectedStar}
-    />
+    /> */}
 
     {/* Display information about the selected star */}
-    <StarSidebar
+    {/* <StarSidebar
       star={selectedStar}
       onClose={() => setSelectedStar(null)}
-    />
+    /> */}
       <button
         type="button"
         className="counter"
@@ -75,11 +83,42 @@ function App() {
       <button
         type="button"
         className="counter"
+        onClick={() => setEnabledProfiler(!enabledProfiler)}
+      >
+        Profiler is {enabledProfiler ? "enabled" : "disabled"}
+      </button>
+
+      <button
+        type="button"
+        className="counter"
         onClick={() => setEnabledBloom(!enabledBloom)}
       >
         Bloom is {enabledBloom ? "enabled" : "disabled"}
       </button>
-
+      <div>
+        <Leva fill />
+      </div>
+      
+      <button
+        type="button"
+        className="counter"
+        onClick={() => {
+          const mesh = starRefs?.current?.get(data[0]._id.toHexString());
+          if (!mesh) return;
+          cameraControlsRef.current?.fitToBox(mesh, true);
+          setSelectedStar(
+            {
+              "_id": data[0]._id, 
+              "starColor": data[0].starColor, 
+              "position": [mesh.position.x, mesh.position.y, mesh.position.z], 
+              "scale": data[0].scale ? data[0].scale : 1.
+            })
+        }
+      }
+      >
+        Go to first id of first star that's not the sun!
+      </button>
+      <p>{selectedStar ? selectedStar._id.toString() : "None selected"}</p>
       <div className="ticks"></div>
       <section id="spacer"></section>
       <Canvas 
@@ -103,24 +142,33 @@ function App() {
           : ""
           }
         </EffectComposer>
-
+        
         <Bvh firstHitOnly>
           <Instances>
             <sphereGeometry args={[0.45, 16, 16]} />
             <meshBasicMaterial color={[1,1,1]} toneMapped={false} />
             <Star key={"sun"}
+              _id={new ObjectId()}
               cameraControlsRef={cameraControlsRef}
               starColor={new THREE.Color( 1, 0.945, 0.918 )}
               position={[0,0,0]}
+              onSelectStar={setSelectedStar}
             />
           </Instances>
-          <Stars data={data} limit={data.length} cameraControlsRef={cameraControlsRef}/>
+          <Stars 
+            data={data} 
+            limit={starsRendered} 
+            cameraControlsRef={cameraControlsRef} 
+            onSelectStar={setSelectedStar} 
+          />
         </Bvh>
-        
+        {/* data.length */}
         <CameraControls ref={cameraControlsRef} />
         <axesHelper args={[5]} />
-        <Perf />
+        {enabledProfiler ? <Perf /> : ""}
+        
       </Canvas>
+      
     </>
   )
 }

@@ -19,43 +19,24 @@ import { ObjectId } from 'bson'
 //     "d": 1.302
 // },
 
-// const colors = [
-//     [0.55, 0.9, 0.7], // blue // Class B or O
-//     [0.0, 0.0, 1.0], // white // Class F or A
-//     [0.14, 0.9, 0.85], // light yellow // Class G
-//     [0.18, 1.0, 0.7], // yellow // 
-//     [0.09, 1.0, 0.7], //orange
-//     [0.0, 1.0, 0.7] // red
-// ];
-
-
-// const starColors = [
-//   [0.608, 0.714, 1], // O Class
-//   [0.702, 0.784, 1], // B Class
-//   [0.855, 0.886, 1], // A Class
-//   [0.984, 0.965, 1], // F Class
-//   [1, 0.933, 0.894], // G Class
-//   [1, 0.859, 0.718], // K Class
-//   [1, 0.718, 0.424], // M Class
-//   [1, 0.494, 0], // L Class
-//   [1, 0.227, 0], // T Class
-//   [0, 0, 0], // Y Class
-// ]
-
 
 const starColorMult = 2.;
 
 const starColorsMap = new Map<string, THREE.Color>([
-  ["O", new THREE.Color(0.608*starColorMult, 0.714*starColorMult, 1*starColorMult)], // O Class
-  ["B", new THREE.Color(0.702*starColorMult, 0.784*starColorMult, 1*starColorMult)], // B Class
-  ["A", new THREE.Color(0.855*starColorMult, 0.886*starColorMult, 1*starColorMult)], // A Class
-  ["F", new THREE.Color(0.984*starColorMult, 0.965*starColorMult, 1*starColorMult)], // F Class
+  ["O", new THREE.Color(0.318*starColorMult, 0.588*starColorMult, 1*starColorMult)], // O Class
+  ["B", new THREE.Color(0.424*starColorMult, 0.675*starColorMult, 1*starColorMult)], // B Class
+  ["A", new THREE.Color(0.639*starColorMult, 0.812*starColorMult, 1*starColorMult)], // A Class
+  ["F", new THREE.Color(0.855*starColorMult, 0.925*starColorMult, 1*starColorMult)], // F Class
   ["G", new THREE.Color(1*starColorMult, 0.933*starColorMult, 0.894*starColorMult)], // G Class
-  ["K", new THREE.Color(1*starColorMult, 0.859*starColorMult, 0.718*starColorMult)], // K Class
-  ["M", new THREE.Color(1*starColorMult, 0.718*starColorMult, 0.424*starColorMult)], // M Class
-  ["L", new THREE.Color(1*starColorMult, 0.494*starColorMult, 0*starColorMult)], // L Classw
-  ["T", new THREE.Color(1*starColorMult, 0.227*starColorMult, 0*starColorMult)], // T Class
-  ["Y", new THREE.Color(1*starColorMult, 0.188*starColorMult, 0*starColorMult)], // Y Class
+  ["K", new THREE.Color(1*starColorMult, 0.725*starColorMult, 0.569*starColorMult)], // K Class
+  ["M", new THREE.Color(1*starColorMult, 0.416*starColorMult, 0.208*starColorMult)], // M Class
+  ["L", new THREE.Color(1*starColorMult, 0.125*starColorMult, 0.024*starColorMult)], // L Classw
+  ["T", new THREE.Color(1*starColorMult, 0.02*starColorMult, 0*starColorMult)], // T Class
+  ["Y", new THREE.Color(1*starColorMult, 0*starColorMult, 0*starColorMult)], // Y Class
+  ["D", new THREE.Color(0.8, 0.8, 0.8)], // White dwarf class
+  ["d", new THREE.Color(0.2, 0.1, 0.1)], // Red dwarf class
+  ["s", new THREE.Color(0.2, 0.1, 0.5)], // Subdwarf class
+  ["k", new THREE.Color(0.639*starColorMult, 0.812*starColorMult, 1*starColorMult)], // Also A class
 ])
 
 type GaiaStar = {
@@ -95,10 +76,17 @@ const randomEuler = (): Vector3Tuple => [Math.random() * Math.PI, Math.random() 
 
 const starDistanceScale = 5.;
 
+const defaultStarColor = new THREE.Color(0.2*starColorMult, 0.5*starColorMult, 0*starColorMult);
+
+function codeNotFound(c : string) {
+  console.log(c);
+  return defaultStarColor;
+}
+
 export const data: StarData[] = stars.slice(0, 10000).map((currstar) => (
   {
     _id: new ObjectId(),
-    starColor: starColorsMap.get(currstar.simbad_spt ? currstar.simbad_spt[0] : "K") ?? new THREE.Color(0.2*starColorMult, 0.5*starColorMult, 0*starColorMult), 
+    starColor: starColorsMap.get(currstar.simbad_spt ? currstar.simbad_spt.replaceAll(" ", "").replaceAll(">", "").replaceAll("=", "").replaceAll("esd", "")[0] : "K") ?? codeNotFound(currstar.simbad_spt), 
     position: [currstar.xg*starDistanceScale,currstar.yg*starDistanceScale,currstar.zg*starDistanceScale],
     scale: currstar.m
   }))

@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import React, { useRef, useState, useMemo, useEffect, type Ref, type RefObject } from 'react'
+import React, { useRef, useState, useMemo, useEffect, type Ref, type RefObject, useContext, createContext, type MutableRefObject, type ReactNode } from 'react'
 import { Canvas, useFrame, type ThreeElement, type ThreeElements } from '@react-three/fiber'
 import { Instance, InstancedAttribute, Instances} from '@react-three/drei'
 import type { CameraControls, PositionMesh } from '@react-three/drei'
@@ -44,54 +44,98 @@ export function Sphere(props: ThreeElements['mesh']) {
 }
 
 import type { Vector3Tuple } from 'three'
+import type { StarData } from './store'
+import type { ObjectId } from 'bson'
 
 interface DataProps {
-  starColor: THREE.Color, position: Vector3Tuple
+  _id: ObjectId, starColor: THREE.Color, position: Vector3Tuple
 }
 
 interface StarsProps {
   data: DataProps[]
   limit?: number
   cameraControlsRef : RefObject<CameraControls | null>
+  onSelectStar: (star: StarData) => void
 }
 
-export function Stars({data, limit, cameraControlsRef}: StarsProps) {
+export function Stars({data, limit, cameraControlsRef, onSelectStar}: StarsProps) {
   return (
     <Instances range={10000} limit={limit}>
       <sphereGeometry args={[0.45, 16, 16]} />
       <meshBasicMaterial color={[1,1,1]} toneMapped={false} />
       {data.map((props, i) => (
-        <Star key={i} cameraControlsRef={cameraControlsRef} {...props} />
+        <Star key={i} cameraControlsRef={cameraControlsRef} onSelectStar={onSelectStar} {...props} />
       ))}
     </Instances>
   )
 }
 
 type StarProps = {
+  _id: ObjectId
   starColor: THREE.Color
   color?: THREE.Color
   position?: Vector3Tuple
   rotation?: Vector3Tuple
   scale?: number
   cameraControlsRef?: RefObject<CameraControls | null>
+  onSelectStar: (star: StarData) => void
 }
 
-export function Star({starColor, color = new THREE.Color(), cameraControlsRef, scale, ...props}: StarProps) {
+type StarRefsMap = Map<string, PositionMesh>;
+
+export const StarRefsContext =  createContext<React.RefObject<StarRefsMap | null> | null>(null);
+
+interface StarRefsProviderProps {
+  children: ReactNode;
+}
+
+export function StarRefsProvider({ children } : StarRefsProviderProps) {
+  const starRefs = useRef<StarRefsMap>(new Map());
+
+  return (
+    <StarRefsContext.Provider value={starRefs}>
+      {children}
+    </StarRefsContext.Provider>
+  );
+}
+
+export function Star({_id, starColor, color = new THREE.Color(), cameraControlsRef, scale, onSelectStar, ...props}: StarProps) {
   const ref = useRef<PositionMesh>(null!);
+  
+  const starRefs = useContext(StarRefsContext);
+
   const [hovered, setHover] = useState(false);
-  useFrame((state) => {
-    // const t = state.clock.getElapsedTime() + random * 10000
-    // ref.current.scale.x = ref.current.scale.y = ref.current.scale.z = scale ?? 0.4
-    // ref.current.scale.x = ref.current.scale.y = ref.current.scale.z = THREE.MathUtils.lerp(ref.current.scale.z, scale ?? 1. * 0.4, 0.1)
-    ref.current.color.lerp(color.set(hovered ? new THREE.Color( 4.5, 0, 0 ) : starColor), hovered ? 1 : 0.1)
-  });
+
+  useEffect(() => {
+    if (!starRefs || !ref.current) return;
+
+    starRefs.current?.set(_id.toHexString(), ref.current);
+
+    return () => {
+      starRefs.current?.delete(_id.toHexString());
+    };
+  }, [_id, starRefs]);
+
+  useEffect(() => {
+    if (ref.current.color != null && ref.current.color != starColor) {
+      ref.current.color = starColor;
+    }
+  }, [ref])
+
   return (
     <group {...props}>
       <Instance
         ref={ref}
         // onPointerOver={(e) => (e.stopPropagation(), setHover(true))}
         // onPointerOut={(e) => (e.stopPropagation(), setHover(false))}
-        onClick={(e) => (console.log("Clicked!"), cameraControlsRef?.current?.fitToBox(ref.current, true))}
+        onClick={(e) => (console.log("Clicked!"), cameraControlsRef?.current?.fitToBox(ref.current, true), 
+          onSelectStar(
+            {
+              "_id": _id, 
+              "starColor": starColor, 
+              "position": [ref.current.position.x, ref.current.position.y, ref.current.position.z], 
+              "scale": scale ? scale : 1.
+            }))}
       />
     </group>
   );

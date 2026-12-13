@@ -1,4 +1,5 @@
 
+import type { StarData } from '../store';
 import './StarUI.css';
 
 export interface StarInterface {
@@ -12,22 +13,23 @@ export interface StarInterface {
 }
 
 interface StarSidebarProps {
-  star: StarInterface | null;
+  star: StarData | null;
   onClose: () => void;
 }
 
 function StarSidebar(props: StarSidebarProps) {
   // don't want to display the sidebar if no star is selected
   if (props.star === null) {
+    console.log("Star is null!");
     return null;
   }
 
   const star = props.star;
 
   return (
-    <aside className="star-sidebar">
-      <div className="star-sidebar-header">
-        <h2>{star.name}</h2>
+    <div className="star-sidebar">
+      <div>
+        <h2>{star._id.toHexString()}</h2>
 
         <button
           type="button"
@@ -41,7 +43,7 @@ function StarSidebar(props: StarSidebarProps) {
 
       <h3>Star Information</h3>
 
-      <div className="star-sidebar-details">
+      {/* <div>
         <p>
           <strong>Gaia ID:</strong>{' '}
           {star.gaiaId ?? 'Unavailable'}
@@ -65,17 +67,17 @@ function StarSidebar(props: StarSidebarProps) {
             ? `${star.luminosity} L☉`
             : 'Unknown'}
         </p>
-      </div>
+      </div> */}
 
       <div className="star-sidebar-description">
         <h3>Description</h3>
 
-        <p>
+        {/* <p>
           {star.description ??
             'No additional information is available for this star.'}
-        </p>
+        </p> */}
       </div>
-    </aside>
+    </div>
   );
 }
 

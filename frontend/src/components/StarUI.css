@@ -1,9 +1,6 @@
 
 /* Star search container */
 .star-search {
-  position: absolute;
-  top: 20px;
-  left: 20px;
   width: 300px;
   z-index: 10;
   color: white;
@@ -64,19 +61,17 @@
 
 /* Selected star information sidebar */
 .star-sidebar {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 320px;
+  width: 25%;
   max-width: 85vw;
-  height: 100%;
+  /* height: 100%; */
   box-sizing: border-box;
   padding: 24px;
   background-color: #151e30;
   color: white;
-  overflow-y: auto;
+  /* overflow-y: auto; */
   z-index: 10;
   box-shadow: -4px 0 20px rgba(0, 0, 0, 0.5);
+  overflow-wrap: break-word;
 }
 
 /* Sidebar title and close button */

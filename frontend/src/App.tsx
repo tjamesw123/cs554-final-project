@@ -50,12 +50,12 @@ function App() {
   const [enabledProfiler, setEnabledProfiler] = useState(true);
   // const { range } = useControls({ range: { value: 100, min: 0, max: 300, step: 10 } });
 
-  const { starsRendered } = useControls({ starsRendered: { value: 10000, min: 0, max: 10000, step: 10 } });
+  const { starsRendered } = useControls({ starsRendered: {  label: 'Stars', value: 10000, min: 0, max: 10000, step: 10 } });
 
   const cameraControlsRef = useRef<CameraControls>(null);
 
   const starRefs = useContext(StarRefsContext);
-  console.log(starRefs)
+  // console.log(starRefs);
 
   // Keep track of the star selected from the search results
   const [selectedStar, setSelectedStar] = useState<StarData | null>(null);
@@ -67,107 +67,115 @@ function App() {
       stars={stars}
       onSelectStar={setSelectedStar}
     /> */}
+      <div className="container_row">
+        <div className="layer1">
+            {/* <div className='bar'> */}
+            <button
+              type="button"
+              className="counter"
+              onClick={() => setCount((count) => count + 1)}
+            >
+              Count is {count}
+            </button>
+            <button
+              type="button"
+              className="counter"
+              onClick={() => setEnabledProfiler(!enabledProfiler)}
+            >
+              Profiler is {enabledProfiler ? "enabled" : "disabled"}
+            </button>
 
-    {/* Display information about the selected star */}
-    {/* <StarSidebar
-      star={selectedStar}
-      onClose={() => setSelectedStar(null)}
-    /> */}
-      <button
-        type="button"
-        className="counter"
-        onClick={() => setCount((count) => count + 1)}
-      >
-        Count is {count}
-      </button>
-      <button
-        type="button"
-        className="counter"
-        onClick={() => setEnabledProfiler(!enabledProfiler)}
-      >
-        Profiler is {enabledProfiler ? "enabled" : "disabled"}
-      </button>
+            <button
+              type="button"
+              className="counter"
+              onClick={() => setEnabledBloom(!enabledBloom)}
+            >
+              Bloom is {enabledBloom ? "enabled" : "disabled"}
+            </button>
 
-      <button
-        type="button"
-        className="counter"
-        onClick={() => setEnabledBloom(!enabledBloom)}
-      >
-        Bloom is {enabledBloom ? "enabled" : "disabled"}
-      </button>
-      <div>
-        <Leva fill />
+            <button
+              type="button"
+              className="counter"
+              onClick={() => {
+                const mesh = starRefs?.current?.get(data[0]._id.toHexString());
+                if (!mesh) return;
+                cameraControlsRef.current?.fitToBox(mesh, true);
+                setSelectedStar(
+                  {
+                    "_id": data[0]._id, 
+                    "starColor": data[0].starColor, 
+                    "position": [mesh.position.x, mesh.position.y, mesh.position.z], 
+                    "scale": data[0].scale ? data[0].scale : 1.
+                  })
+              }
+            }>Go to first id of first star that's not the sun!
+            </button>
+            {/* </div> */}
+            <div className='bar'>
+              {/* hideTitleBar={true} */}
+
+              {/* titleBar={{drag: true, filter: false}} */}
+              <Leva hideCopyButton fill={true} titleBar={false}/>
+            </div>
+            
+            {/* <p>{selectedStar ? selectedStar._id.toString() : "None selected"}</p> */}
+            {/* Display information about the selected star */}
+            <StarSidebar
+              star={selectedStar}
+              onClose={() => setSelectedStar(null)}
+            />
+        </div>
+        <div className="layer2">
+            <Canvas 
+              gl={{ antialias: false }} 
+              camera={{
+                near: 0.1,
+                far: 1000.0
+              }}
+            > 
+              <EffectComposer>
+                {enabledBloom ?
+                <Bloom
+                  intensity={0.4} // The bloom intensity. // 5.0
+                  kernelSize={KernelSize.SMALL} // blur kernel size
+                  luminanceThreshold={0.9} // luminance threshold. Raise this value to mask out darker elements in the scene.
+                  luminanceSmoothing={0.025} // smoothness of the luminance threshold. Range is [0, 1]
+                  mipmapBlur={true} // Enables or disables mipmap blur.
+                  resolutionX={Resolution.AUTO_SIZE} // The horizontal resolution.
+                  resolutionY={Resolution.AUTO_SIZE} // The vertical resolution.
+                />
+                : ""
+                }
+              </EffectComposer>
+              
+              <Bvh firstHitOnly>
+                <Instances>
+                  <sphereGeometry args={[0.45, 16, 16]} />
+                  <meshBasicMaterial color={[1,1,1]} toneMapped={false} />
+                  <Star key={"sun"}
+                    _id={new ObjectId()}
+                    cameraControlsRef={cameraControlsRef}
+                    starColor={new THREE.Color( 1, 0.945, 0.918 )}
+                    position={[0,0,0]}
+                    onSelectStar={setSelectedStar}
+                  />
+                </Instances>
+                <Stars 
+                  data={data} 
+                  limit={starsRendered} 
+                  cameraControlsRef={cameraControlsRef} 
+                  onSelectStar={setSelectedStar} 
+                />
+              </Bvh>
+              {/* data.length */}
+              <CameraControls ref={cameraControlsRef} />
+              <axesHelper args={[5]} />
+              {enabledProfiler ? <Perf /> : ""}
+              
+            </Canvas>
+        </div>
       </div>
       
-      <button
-        type="button"
-        className="counter"
-        onClick={() => {
-          const mesh = starRefs?.current?.get(data[0]._id.toHexString());
-          if (!mesh) return;
-          cameraControlsRef.current?.fitToBox(mesh, true);
-          setSelectedStar(
-            {
-              "_id": data[0]._id, 
-              "starColor": data[0].starColor, 
-              "position": [mesh.position.x, mesh.position.y, mesh.position.z], 
-              "scale": data[0].scale ? data[0].scale : 1.
-            })
-        }
-      }
-      >
-        Go to first id of first star that's not the sun!
-      </button>
-      <p>{selectedStar ? selectedStar._id.toString() : "None selected"}</p>
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-      <Canvas 
-        gl={{ antialias: false }} 
-        camera={{
-          near: 0.1,
-          far: 1000.0
-        }}
-      > 
-         <EffectComposer>
-          {enabledBloom ?
-          <Bloom
-            intensity={0.4} // The bloom intensity. // 5.0
-            kernelSize={KernelSize.SMALL} // blur kernel size
-            luminanceThreshold={0.9} // luminance threshold. Raise this value to mask out darker elements in the scene.
-            luminanceSmoothing={0.025} // smoothness of the luminance threshold. Range is [0, 1]
-            mipmapBlur={true} // Enables or disables mipmap blur.
-            resolutionX={Resolution.AUTO_SIZE} // The horizontal resolution.
-            resolutionY={Resolution.AUTO_SIZE} // The vertical resolution.
-          />
-          : ""
-          }
-        </EffectComposer>
-        
-        <Bvh firstHitOnly>
-          <Instances>
-            <sphereGeometry args={[0.45, 16, 16]} />
-            <meshBasicMaterial color={[1,1,1]} toneMapped={false} />
-            <Star key={"sun"}
-              _id={new ObjectId()}
-              cameraControlsRef={cameraControlsRef}
-              starColor={new THREE.Color( 1, 0.945, 0.918 )}
-              position={[0,0,0]}
-              onSelectStar={setSelectedStar}
-            />
-          </Instances>
-          <Stars 
-            data={data} 
-            limit={starsRendered} 
-            cameraControlsRef={cameraControlsRef} 
-            onSelectStar={setSelectedStar} 
-          />
-        </Bvh>
-        {/* data.length */}
-        <CameraControls ref={cameraControlsRef} />
-        <axesHelper args={[5]} />
-        {enabledProfiler ? <Perf /> : ""}
-        
-      </Canvas>
       
     </>
   )

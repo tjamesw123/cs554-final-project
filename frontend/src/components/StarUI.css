@@ -7,8 +7,15 @@
 }
 
 /* Search input */
+.backgroundDiv {
+  background-color: #1a2233;
+  border-radius: 5px;
+  width: fit-content;
+  
+  padding: 5px 5px;
+}
+
 .star-search label {
-  display: block;
   margin-bottom: 8px;
   font-weight: bold;
 }
@@ -21,6 +28,9 @@
   border: 1px solid #465572;
   border-radius: 6px;
   color: white;
+}
+.star-search input:focus {
+  outline: 2px solid white;
 }
 
 /* Search results dropdown */

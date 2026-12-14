@@ -28,17 +28,18 @@ function StarSidebar(props: StarSidebarProps) {
 
   return (
     <div className="star-sidebar">
-      <div>
-        <h2>{star._id.toHexString()}</h2>
-
-        <button
+      <button
           type="button"
           className="star-sidebar-close"
           onClick={props.onClose}
           aria-label="Close star information"
         >
           X
-        </button>
+      </button>
+      <div>
+        <h2>{star._id.toHexString()}</h2>
+
+        
       </div>
 
       <h3>Star Information</h3>

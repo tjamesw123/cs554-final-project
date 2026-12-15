@@ -2,10 +2,10 @@ import {users, stars} from '../config/mongoCollections.ts';
 import {ObjectId} from 'mongodb';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import * as helpers from './helpers.ts';
-import * as starData from './stars.ts';
+import * as helpers from './helpersData.ts';
+import * as starData from './starData.ts';
 import { type Request, type Response, type NextFunction } from 'express';
-import { type StarAPIData } from './stars.ts';
+import { type StarAPIData } from './starData.ts';
 
 const SALT_ROUNDS = 12;
 

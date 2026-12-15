@@ -97,6 +97,9 @@ function LoginModal({isOpen, handleClose} : LoginModalProps) {
               }
               
             } catch (err) {
+              if (typeof err === "string") {
+                setMessage(err);
+              }
               if (err instanceof Error) {
                 setMessage(err.message);
               }

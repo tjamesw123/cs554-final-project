@@ -46,6 +46,18 @@ export const createStarIndex = async () => {
     console.log('Elasticsearch star index created.');
 };
 
+// Resetting the star index when the MongoDB data has been reseeded. 
+export const resetStarIndex = async () => {
+    const client = getElasticClient();
+
+    if (await client.indices.exists({ index: STAR_INDEX })) {
+        await client.indices.delete({ index: STAR_INDEX });
+        console.log('Deleted existing Elasticsearch star index.');
+    }
+
+    await createStarIndex();
+};
+
 export const searchStars = async (searchTerm: string) => {
     const query = searchTerm.trim();
 
@@ -132,7 +144,7 @@ const normalizeText = (value: unknown): string | null => {
     return null;
 };
 
-export const indexStarsFromMongo = async () => {
+export const indexStarsFromMongo = async (reset = false) => {
     const client = getElasticClient();
     const collection = await stars();
 
@@ -140,7 +152,16 @@ export const indexStarsFromMongo = async () => {
         throw new Error('MongoDB stars collection unavailable.');
     }
 
-    await createStarIndex();
+    //if reset is true delete the existing index and create a new one
+    if (reset) {
+        if (await collection.countDocuments({}) === 0) {
+            throw new Error('Cannot rebuild the index from an empty stars collection.');
+    }
+
+        await resetStarIndex();
+    } else {
+        await createStarIndex();
+    }
 
     const batchSize = 1000;
     const cursor = collection.find({}).batchSize(batchSize);

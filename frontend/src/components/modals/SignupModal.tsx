@@ -56,13 +56,6 @@ function SignUpModal({isOpen, handleClose} : SignUpModalProps) {
   let email : HTMLInputElement | null;
   let password : HTMLInputElement | null;
   let repeatPassword : HTMLInputElement | null;
-  // if (loading) {
-  //   return <LoadingPage />;
-  // }
-  // if (error) {
-  //   return <ErrorPage message={error.message}/>;
-  // }
-
   
   return (
     <div>

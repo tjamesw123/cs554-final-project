@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, type Dispatch, type SetStateAction} from 'react';
 import '../../App.css';
 import ReactModal from 'react-modal';
 import { pass } from 'three/tsl';
@@ -39,9 +39,10 @@ export type LoginUser = {
 interface LoginModalProps {
   isOpen : boolean;
   handleClose : () => void;
+  setLoggedIn : Dispatch<SetStateAction<boolean>>;
 }
 
-function LoginModal({isOpen, handleClose} : LoginModalProps) {
+function LoginModal({isOpen, handleClose, setLoggedIn} : LoginModalProps) {
   const [showLoginModal, setShowLoginModal] = useState(isOpen);
   const [message, setMessage] = useState("");
   
@@ -53,13 +54,6 @@ function LoginModal({isOpen, handleClose} : LoginModalProps) {
   
   let email : HTMLInputElement | null;
   let password : HTMLInputElement | null;
-  // if (loading) {
-  //   return <LoadingPage />;
-  // }
-  // if (error) {
-  //   return <ErrorPage message={error.message}/>;
-  // }
-
   
   return (
     <div>
@@ -85,6 +79,7 @@ function LoginModal({isOpen, handleClose} : LoginModalProps) {
               try {
                   const response = await login(tempLoginUser);
                   setShowLoginModal(false);
+                  setLoggedIn(true);
                   handleClose();
               } catch (err) {
                   if (axios.isAxiosError(err)) {

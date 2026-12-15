@@ -1,4 +1,4 @@
-import { useContext, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
+import { useContext, useEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import { Canvas, useFrame, type ThreeElements } from '@react-three/fiber'
 import { Stats, OrbitControls, Bvh, CameraControls, Grid, Instance, Instances, PositionMesh} from '@react-three/drei'
 // import { Grid, Center, AccumulativeShadows, RandomizedLight, Environment, useGLTF, CameraControls } from '@react-three/drei'
@@ -18,7 +18,7 @@ import { data, type StarData } from './store'
 
 import { Perf } from 'r3f-perf'
 import { ObjectId } from 'bson'
-import { getCurrentUser } from './auth.tsx'
+import { getCurrentUser, getUserHistory, logout } from './auth.tsx'
 import LoginModal from './components/modals/LoginModal.tsx'
 import SignUpModal from './components/modals/SignupModal.tsx'
 
@@ -82,10 +82,7 @@ function App() {
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [showSignUpModal, setShowSignUpModal] = useState(false);
 
-  const [loggedIn, setLoggedIn] = useState(false);
-  
-  // const [currentUser, setCurrentUser] = useState(getCurrentUser());
-
+  const [loggedIn, setLoggedIn] = useState<boolean>(getCurrentUser() ? true : false);
 
   const handleOpenLoginModal = () => {
     setShowLoginModal(true);
@@ -151,11 +148,12 @@ function App() {
             {/* data.length */}
             <CameraControls ref={cameraControlsRef} />
             <axesHelper args={[5]} />
-            {enabledProfiler ? <Perf /> : ""}
+            {enabledProfiler ? <Perf position={'bottom-right'}/> : ""}
             
       </Canvas>
       
       <div className="ui_layer">
+            <div className='inlineflex'>
             <button
               type="button"
               className="counter"
@@ -188,6 +186,18 @@ function App() {
             }>Go to first id of first star that's not the sun!
             </button>
             <button
+              type="button"
+              className="counter"
+              onClick={async () => {
+                const userHistory = await getUserHistory();
+                console.log(userHistory.data);
+              }
+            }>Request user star history
+            </button>
+
+            {!loggedIn ? 
+            <div className='rightAlign'>
+            <button
               className='button'
               onClick={() => {
                 handleOpenLoginModal();
@@ -203,14 +213,29 @@ function App() {
             >
               Sign Up
             </button>
-            <div className='bar'>
-              {/* hideTitleBar={true} */}
+            </div>
+            : ""}
 
-              {/* titleBar={{drag: true, filter: false}} */}
+            {loggedIn ? 
+            <div className='rightAlign'>
+            <div className='textdisplay'>{getCurrentUser()?.username}</div>
+            <button
+              className='button'
+              onClick={() => {
+                logout(setLoggedIn);
+              }}
+            >
+              Log out
+            </button>
+            </div>
+            : ""}
+
+            </div>
+            
+            <div className='bar'>
               <Leva theme={levaTheme} hideCopyButton fill={true} titleBar={false}/>
             </div>
             
-            {/* <p>{selectedStar ? selectedStar._id.toString() : "None selected"}</p> */}
             {/* Display information about the selected star */}
             <StarSidebar
               star={selectedStar}
@@ -229,6 +254,7 @@ function App() {
       <LoginModal
         isOpen={showLoginModal}
         handleClose={handleCloseModals}
+        setLoggedIn={setLoggedIn}
       />
       )}
       {showSignUpModal && (

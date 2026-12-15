@@ -2,6 +2,7 @@ import axios from 'axios';
 import type { ObjectId } from 'bson';
 import type { SignupUser } from './components/modals/SignupModal';
 import type { LoginUser } from './components/modals/LoginModal';
+import type { Dispatch, SetStateAction } from 'react';
 
 const API_URL = "http://localhost:3000/";
 
@@ -51,8 +52,9 @@ export async function login(user : LoginUser) {
     return response.data;
 }
 
-export function logout() {
+export function logout(setLoggedIn : Dispatch<SetStateAction<boolean>>) {
     localStorage.removeItem("user");
+    setLoggedIn(false);
 }
 
 export async function register(user : SignupUser) {
@@ -89,31 +91,31 @@ export function authHeader() {
 // Fetch data requests
 
 // Used for filling out the frontends starmap
-async function getInitialStarData() {
+export async function getInitialStarData() {
     return await axios.get(API_URL + 'star/all');
 }
 
 // Add to the recent star list
-async function getStarData(_id : ObjectId) {
+export async function getStarData(_id : ObjectId) {
     return await axios.get(API_URL + 'star/'+_id.toHexString(), { headers: authHeader() });
 }
 
-async function favoriteStar(_id : ObjectId) {
+export async function favoriteStar(_id : ObjectId) {
     return await axios.post(API_URL + 'star/'+_id.toHexString()+'/favorite', { headers: authHeader() });
 }
 
-async function unfavoriteStar(_id : ObjectId) {
+export async function unfavoriteStar(_id : ObjectId) {
     return await axios.post(API_URL + 'star/'+_id.toHexString()+'/unfavorite', { headers: authHeader() });
 }
 
-async function getFavoriteCountStar(_id : ObjectId) {
+export async function getFavoriteCountStar(_id : ObjectId) {
     return await axios.get(API_URL + 'star/'+_id.toHexString()+'/favorite'); // { headers: authHeader() }
 }
 
-async function getUserFavorites() {
+export async function getUserFavorites() {
     return await axios.get(API_URL + 'user/favorite', { headers: authHeader() });
 }
 
-async function getUserHistory() {
+export async function getUserHistory() {
     return await axios.get(API_URL + 'user/history', { headers: authHeader() });
 }

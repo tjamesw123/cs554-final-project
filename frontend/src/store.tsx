@@ -46,7 +46,6 @@ type GaiaStar = {
   simbad_xmatch: string
   simbad_common: string
   simbad_spt: string
-  flythrucode: string
   g: number
   m: number
   b_r: number

@@ -1,10 +1,24 @@
 import {users, stars} from '../config/mongoCollections.ts';
 import {ObjectId} from 'mongodb';
 import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 import * as helpers from './helpers.ts';
 import * as starData from './stars.ts';
+import { type Request, type Response, type NextFunction } from 'express';
+import { type StarAPIData } from './stars.ts';
 
 const SALT_ROUNDS = 12;
+
+
+type UserResponse = {
+    _id : ObjectId,
+    username : string,
+    email : string,
+    recentStars: ObjectId[],
+    savedStars: ObjectId[],
+    accessToken : string
+}
+
 
 /* Creates a new user and adds it to the users collection. */
 export const createUser = async (
@@ -64,7 +78,7 @@ export const getUserById = async (theId: ObjectId) => {
 
     /* Only return the valid fields; i.e., not the password! */
     return {
-        _id: theUser._id.toString(),
+        _id: theUser._id,
         username: theUser.username,
         email: theUser.email,
         recentStars: theUser.recentStars,
@@ -73,7 +87,7 @@ export const getUserById = async (theId: ObjectId) => {
 };
 
 /* Log in a user. Checks the email and password, returns the user object. */
-export const loginUser = async (email: string, password: string) => {
+export const loginUser = async (email: string, password: string) : Promise<UserResponse> => {
     try {
         email = helpers.checkEmail(email);
     } catch (e) {
@@ -103,12 +117,26 @@ export const loginUser = async (email: string, password: string) => {
         throw new Error(`Users: invalid email or password.`);
     }
 
+    const JWT_SECRET = process.env.JWT_SECRET;
+    if (!JWT_SECRET) {
+        throw new Error("JWT secret is not defined");
+    }
+    const token = jwt.sign({ id: theUser.id },
+                              JWT_SECRET,
+                              {
+                                algorithm: 'HS256',
+                                // allowInsecureKeySizes: true,
+                                expiresIn: 86400, // 24 hours, 3600 sec = 1 hour
+                              });
+                              
+    // .toHexString()
     /* Only return the valid fields; i.e., not the password! */
     return {
-        _id: theUser._id.toString(),
+        _id: theUser._id,
         username: theUser.username,
         email: theUser.email,
         recentStars: theUser.recentStars,
-        savedStars: theUser.savedStars
+        savedStars: theUser.savedStars,
+        accessToken: token
     };
 };

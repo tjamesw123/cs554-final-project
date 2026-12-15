@@ -1,0 +1,77 @@
+import {Router, text} from 'express';
+const router = Router();
+import { users } from "../config/mongoCollections.ts";
+import * as stars from '../data/stars.ts';
+import express, { type Express, type Request, type Response } from 'express';
+
+import fs from 'node:fs';
+import { verifyToken } from '../middleware.ts';
+
+router.route('/').get(async (req, res) => {
+  //code here for GET
+  try {
+    const data = fs.readFileSync(process.env.ELASTIC_API_KEY_FILE ? process.env.ELASTIC_API_KEY_FILE : "", 'utf8');
+    console.log(data);
+    return res.status(200).json({"message":"hey! "+data.substring(0, data.length-2)});
+  } catch (err) {
+    console.error(err);
+    return res.status(200).json({"message":"No api key!"});
+  }
+});
+
+router.route('/startest').get(async (req, res) => {
+  try {
+    await stars.parseCsv();
+    return res.status(200).json({"test": "hello!"});
+  } catch (e) {
+    console.error(e);
+    return res.status(400).json({"error": e});
+  }
+});
+
+router.route('/all').get(async (req, res) => {
+  //code here for GET
+  // try {
+  //   const data = fs.readFileSync(process.env.ELASTIC_API_KEY_FILE ? process.env.ELASTIC_API_KEY_FILE : "", 'utf8');
+  //   console.log(data);
+  //   return res.status(200).json({"message":"hey! "+data.substring(0, data.length-2)});
+  // } catch (err) {
+  //   console.error(err);
+  //   return res.status(200).json({"message":"No api key!"});
+  // }
+  return res.status(200).json({"message":"get all stars info"});
+});
+
+router.route('/:id').get(async (req, res) => {
+
+  const id = req.params.id;
+
+  return res.status(200).json({"message":"get star info"});
+});
+
+router.route('/:id/favorite').get(async (req, res) => {
+
+  const id = req.params.id;
+
+  return res.status(200).json({"message":"get favorites on star"});
+});
+
+
+router.route('/:id/favorite').post(verifyToken, async (req, res) => {
+
+  const id = req.params.id;
+
+  //code here for POST
+  return res.status(200).json({"message":"favorite star"});
+});
+
+router.route('/:id/unfavorite').post(verifyToken, async (req, res) => {
+
+  const id = req.params.id;
+
+  return res.status(200).json({"message":"unfavorite star"});
+});
+
+
+
+export default router;

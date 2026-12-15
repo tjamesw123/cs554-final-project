@@ -11,6 +11,28 @@ import { type PushOperator } from 'mongodb';
 import * as userData from './users.ts';
 import * as helpers from './helpers.ts';
 
+
+
+export type StarAPIData = {
+     _id: ObjectId;
+    categories: string,
+    gaia_id: string,
+    id_2mass: string,
+    simbad_name: string,
+    simbad_xmatch: string,
+    simbad_common: string,
+    simbad_spt: string,
+    g: number,
+    m: number,
+    b_r: number,
+    xg: number,
+    yg: number,
+    zg: number,
+    d: number
+}
+
+
+
 export const parseCsv = async () => {
     /* Let the parser know how our data is set up */
     interface starCSV {
@@ -87,7 +109,7 @@ export const parseCsv = async () => {
 };
 
 /* Get star by ID. Assumes ObjectId. */
-export const getStarById = async (theId: ObjectId) => {
+export const getStarById = async (theId: ObjectId) : Promise<StarAPIData> => {
     const cleanId = helpers.checkId(theId);
 
     const starCollection = await stars();
@@ -95,7 +117,6 @@ export const getStarById = async (theId: ObjectId) => {
     if (!theStar) {
         throw new Error(`Stars: Star with id \"${theId}\"not found.`);
     }
-
-    /* Only return the valid fields; i.e., not the password! */
-    return theStar;
+    
+    return theStar as StarAPIData;
 };

@@ -7,6 +7,7 @@ let _db: Db | undefined = undefined;
 const dbConnection = async () => {
   if (!_connection) {
     _connection = await MongoClient.connect(mongoConfig.serverUrl);
+
     _db = _connection.db(mongoConfig.database);
   }
 

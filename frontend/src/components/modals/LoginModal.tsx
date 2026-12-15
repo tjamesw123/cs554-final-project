@@ -2,8 +2,9 @@ import React, {useState} from 'react';
 import '../../App.css';
 import ReactModal from 'react-modal';
 import { pass } from 'three/tsl';
-import { validateString } from '../../helpers';
+import * as helpers from '../../helpers';
 import { login, register } from '../../auth';
+import axios from 'axios';
 
 //For react-modal
 ReactModal.setAppElement('#root');
@@ -30,7 +31,7 @@ const customStyles = {
 
 
 export type LoginUser = {
-  "username": string,
+  "email": string,
   "password": string
 }
 
@@ -50,7 +51,7 @@ function LoginModal({isOpen, handleClose} : LoginModalProps) {
     handleClose();
   };
   
-  let username : HTMLInputElement | null;
+  let email : HTMLInputElement | null;
   let password : HTMLInputElement | null;
   // if (loading) {
   //   return <LoadingPage />;
@@ -70,21 +71,31 @@ function LoginModal({isOpen, handleClose} : LoginModalProps) {
       >
         <form
           className='form'
-          id='add-instructor'
+          id='login-user'
           onSubmit={async (e) => {
             e.preventDefault();
             try {
-
               const tempLoginUser : LoginUser = {
-                "username": validateString(username?.value, "username"),
-                "password": validateString(password?.value, "password")
+                "email": helpers.checkEmail(helpers.validateString(email?.value, "email")),
+                "password": helpers.checkPassword(helpers.validateString(password?.value, "password"))
               };
 
-              const response = await login(tempLoginUser);
+              console.log(tempLoginUser);
 
-              setShowLoginModal(false);
-
-              handleClose();
+              try {
+                  const response = await login(tempLoginUser);
+                  setShowLoginModal(false);
+                  handleClose();
+              } catch (err) {
+                  if (axios.isAxiosError(err)) {
+                      console.log("Status:", err.response?.status);
+                      console.log("Error message:", err.response?.data);
+                      setMessage(err.response?.data.error);
+                  } else {
+                      console.log("Unexpected error:", err);
+                  }
+              }
+              
             } catch (err) {
               if (err instanceof Error) {
                 setMessage(err.message);
@@ -96,11 +107,11 @@ function LoginModal({isOpen, handleClose} : LoginModalProps) {
         >
         <div className='form-group'>
             <label>
-            Username:
+            Email:
             <br />
             <input
                 ref={(node) => {
-                username = node;
+                email = node;
                 }}
             />
             </label>

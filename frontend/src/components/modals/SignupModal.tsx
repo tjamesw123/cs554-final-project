@@ -2,8 +2,10 @@ import React, {useState} from 'react';
 import '../../App.css';
 import ReactModal from 'react-modal';
 import { pass } from 'three/tsl';
-import { validateString } from '../../helpers';
+import * as helpers from '../../helpers';
 import { register } from '../../auth';
+import axios from 'axios';
+// import * as helpers from '../../helpers.ts';
 
 //For react-modal
 ReactModal.setAppElement('#root');
@@ -30,8 +32,6 @@ const customStyles = {
 
 
 export type SignupUser = {
-  "firstName": string, 
-  "lastName": string,
   "username": string,
   "email": string,
   "password": string
@@ -53,8 +53,6 @@ function SignUpModal({isOpen, handleClose} : SignUpModalProps) {
   };
   
 
-  let firstName : HTMLInputElement | null;
-  let lastName : HTMLInputElement | null;
   let username : HTMLInputElement | null;
   let email : HTMLInputElement | null;
   let password : HTMLInputElement | null;
@@ -77,27 +75,34 @@ function SignUpModal({isOpen, handleClose} : SignUpModalProps) {
       >
         <form
           className='form'
-          id='add-instructor'
+          id='signup-user'
           onSubmit={async (e) => {
             e.preventDefault();
             try {
-              if (validateString(password?.value, "password") != validateString(repeatPassword?.value, "repeatPassword")) {
+              const tempUser : SignupUser = {
+                "username": helpers.checkUsername(helpers.validateString(username?.value, "username")),
+                "email": helpers.checkEmail(helpers.validateString(email?.value, "email")),
+                "password": helpers.checkPassword(helpers.validateString(password?.value, "password"))
+              };
+
+              if (tempUser.password != helpers.checkPassword(helpers.validateString(repeatPassword?.value, "repeatPassword"))) {
                 throw Error("password does not match repeat password!");
               }
 
-              const tempUser : SignupUser = {
-                "firstName": validateString(firstName?.value, "firstName"), 
-                "lastName": validateString(lastName?.value, "lastName"),
-                "username": validateString(username?.value, "username"),
-                "email": validateString(email?.value, "email"),
-                "password": validateString(password?.value, "password")
-              };
-
-              const response = await register(tempUser);
-
-              setShowSignUpModal(false);
-
-              handleClose();
+              try {
+                  const response = await register(tempUser);
+                  setShowSignUpModal(false);
+                  handleClose();
+              } catch (err) {
+                  if (axios.isAxiosError(err)) {
+                      console.log("Status:", err.response?.status);
+                      console.log("Error message:", err.response?.data);
+                      setMessage(err.response?.data.error);
+                  } else {
+                      console.log("Unexpected error:", err);
+                  }
+              }
+              
             } catch (err) {
               if (err instanceof Error) {
                 setMessage(err.message);
@@ -107,29 +112,6 @@ function SignUpModal({isOpen, handleClose} : SignUpModalProps) {
             
           }}
         >
-          <div className='form-group'>
-            <label>
-            First Name:
-            <br />
-            <input
-                ref={(node) => {
-                firstName = node;
-                }}
-                autoFocus={true}
-            />
-            </label>
-        </div>
-        <div className='form-group'>
-            <label>
-            Last Name:
-            <br />
-            <input
-                ref={(node) => {
-                lastName = node;
-                }}
-            />
-            </label>
-        </div>
         <div className='form-group'>
             <label>
             Username:

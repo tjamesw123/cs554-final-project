@@ -62,9 +62,7 @@ export const checkPassword = (password: string) => {
     }
 
     if (!numBool || !uppercaseBool || !lowercaseBool || !specialBool) {
-        throw `Validation: \"${password}\" must contain at least one lowercase
-            letter, one uppercase letter, one number, and one special
-            character.`;
+        throw `Validation: \"${password}\" must contain at least one lowercase letter, one uppercase letter, one number, and one special character.`;
     }
     return password;
 };
@@ -77,8 +75,7 @@ export const checkName = (name: string) => {
     name = checkString(name);
     const nameRegex = /^[\p{Script=Latin} '\-]+$/u;
     if (!nameRegex.test(name)) {
-        throw `Validation: \"${name}\" must only contain letters, spaces,
-            hyphens, or apostrophes.`;
+        throw `Validation: \"${name}\" must only contain letters, spaces, hyphens, or apostrophes.`;
     }
     return name;
 };
@@ -103,13 +100,11 @@ export const checkStringLength = (
 ) => {
     if (!max) {
         if (theString.length < min) {
-            throw `Validation: \"${theString}\" is not a valid length (at least
-                ${min}).`;
+            throw `Validation: \"${theString}\" is not a valid length (at least ${min}).`;
         }
     }
 
     if (theString.length < min || theString.length > max) {
-        throw `Validation: \"${theString}\" is not a valid length (must be
-            between ${min} and ${max}).`;
+        throw `Validation: \"${theString}\" is not a valid length (must be between ${min} and ${max}).`;
     }
 };

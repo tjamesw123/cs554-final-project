@@ -29,6 +29,8 @@ services:
     environment:
       - REDIS_HOST=${REDIS_HOST}
       - REDIS_PORT=${REDIS_PORT}
+      - MONGODB_USERNAME=${MONGODB_USERNAME}
+      - MONGODB_PASSWORD=${MONGODB_PASSWORD}
       - MONGODB_PORT=${MONGODB_PORT}
       - ELASTIC_PORT=${ES_PORT}
       - ELASTIC_API_KEY_FILE=/run/secrets/api_key

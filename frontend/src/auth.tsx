@@ -5,17 +5,46 @@ import type { LoginUser } from './components/modals/LoginModal';
 
 const API_URL = "http://localhost:3000/";
 
+
+type StarAPIData = {
+     _id: ObjectId;
+    categories: string,
+    gaia_id: string,
+    id_2mass: string,
+    simbad_name: string,
+    simbad_xmatch: string,
+    simbad_common: string,
+    simbad_spt: string,
+    g: number,
+    m: number,
+    b_r: number,
+    xg: number,
+    yg: number,
+    zg: number,
+    d: number
+}
+
 type User = {
-    _id : string,
+    _id : ObjectId,
     username : string,
     email : string,
+    recentStars: ObjectId[],
+    savedStars: ObjectId[],
     accessToken : string
 }
+// {
+//         _id: theUser._id.toHexString(),
+//         username: theUser.username,
+//         email: theUser.email,
+//         recentStars: theUser.recentStars,
+//         savedStars: theUser.savedStars,
+//         accessToken: token
+//     }
 
 
 export async function login(user : LoginUser) {
-    const response = await axios
-        .post(API_URL + "signin", user);
+    const response = await axios.post(API_URL + "user/signin", user);
+    console.log(response);
     if (response.data.accessToken) {
         localStorage.setItem("user", JSON.stringify(response.data));
     }
@@ -27,7 +56,9 @@ export function logout() {
 }
 
 export async function register(user : SignupUser) {
-    return await axios.post(API_URL + "signup", user);
+    const response = await axios.post(API_URL + "user/signup", user);
+    console.log(response);
+    return response.data;
 }
 
 export function getCurrentUser() : User | null {
@@ -59,9 +90,10 @@ export function authHeader() {
 
 // Used for filling out the frontends starmap
 async function getInitialStarData() {
-    return await axios.get(API_URL + 'stars');
+    return await axios.get(API_URL + 'star/all');
 }
 
+// Add to the recent star list
 async function getStarData(_id : ObjectId) {
     return await axios.get(API_URL + 'star/'+_id.toHexString(), { headers: authHeader() });
 }
@@ -80,4 +112,8 @@ async function getFavoriteCountStar(_id : ObjectId) {
 
 async function getUserFavorites() {
     return await axios.get(API_URL + 'user/favorite', { headers: authHeader() });
+}
+
+async function getUserHistory() {
+    return await axios.get(API_URL + 'user/history', { headers: authHeader() });
 }

@@ -2,6 +2,7 @@ import {Router, text} from 'express';
 const router = Router();
 import { users } from "../config/mongoCollections.ts";
 import * as stars from '../data/stars.ts';
+import { searchStars } from '../data/elasticSearch.ts';
 import express, { type Express, type Request, type Response } from 'express';
 
 import fs from 'node:fs';
@@ -40,6 +41,26 @@ router.route('/all').get(async (req, res) => {
   //   return res.status(200).json({"message":"No api key!"});
   // }
   return res.status(200).json({"message":"get all stars info"});
+});
+
+router.route('/search').get(async (req, res) => {
+  const query = req.query.q;
+
+  if (typeof query !== 'string' || !query.trim() || query.trim().length > 200) {
+    return res.status(400).json({ error: 'A search query of 1 to 200 characters is required.' });
+  }
+
+  try {
+    const results = await searchStars(query.trim());
+    return res.status(200).json({
+      query: query.trim(),
+      count: results.length,
+      results
+    });
+  } catch (error) {
+    console.error('Star search failed:', error);
+    return res.status(503).json({ error: 'Unable to search stars.' });
+  }
 });
 
 router.route('/:id').get(async (req, res) => {

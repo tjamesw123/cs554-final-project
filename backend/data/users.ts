@@ -8,14 +8,12 @@ const SALT_ROUNDS = 12;
 
 /* Creates a new user and adds it to the users collection. */
 export const createUser = async (
-    firstName: string,
-    lastName: string,
+    username: string,
     email: string,
     password: string
 ) => {
     /* initial input validation */
-    const cleanFirstName = helpers.checkName(firstName);
-    const cleanLastName = helpers.checkName(lastName);
+    const cleanUsername = helpers.checkUsername(username);
     const cleanEmail = helpers.checkEmail(email);
     const cleanPassword = helpers.checkPassword(password);
 
@@ -31,11 +29,15 @@ export const createUser = async (
         throw new Error(`Users: An account with this email already exists.`);
     }
 
+    const userExists = await userCollection.findOne({username: { $regex: `^${cleanUsername}$`, $options: "i"}});
+    if (userExists) {
+        throw new Error(`Users: An account with this username already exists.`);
+    }
+
     const hashedPassword = await bcrypt.hash(cleanPassword, SALT_ROUNDS);
 
     const newUser = {
-        firstName: cleanFirstName,
-        lastName:  cleanLastName,
+        username: cleanUsername,
         email:     cleanEmail,
         password:  hashedPassword,
         recentStars: [],
@@ -63,8 +65,7 @@ export const getUserById = async (theId: ObjectId) => {
     /* Only return the valid fields; i.e., not the password! */
     return {
         _id: theUser._id.toString(),
-        firstName: theUser.firstName,
-        lastName: theUser.lastName,
+        username: theUser.username,
         email: theUser.email,
         recentStars: theUser.recentStars,
         savedStars: theUser.savedStars
@@ -105,8 +106,7 @@ export const loginUser = async (email: string, password: string) => {
     /* Only return the valid fields; i.e., not the password! */
     return {
         _id: theUser._id.toString(),
-        firstName: theUser.firstName,
-        lastName: theUser.lastName,
+        username: theUser.username,
         email: theUser.email,
         recentStars: theUser.recentStars,
         savedStars: theUser.savedStars

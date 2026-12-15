@@ -2,23 +2,24 @@
 import {useState} from 'react';
 import type {StarInterface} from './StarSidebar.tsx';
 import './StarUI.css';
+import type { StarData } from '../store.tsx';
 
 interface StarSearchProps {
-  stars: StarInterface[];
-  onSelectStar: (star: StarInterface) => void;
+  stars: StarData[];
+  selectAndGoToStar: (star: StarData) => void;
+  onSelectStar: (star: StarData) => void;
 }
 
 function StarSearch(props: StarSearchProps) {
   const [searchTerm, setSearchTerm] = useState('');
 
-  // filter the stars based on the name or Gaia ID entered 
+  // filter the stars based on the name or Gaia ID entered
+  // const filteredStars = props.stars;
   const filteredStars = props.stars.filter((star) => {
     const search = searchTerm.toLowerCase().trim();
 
     return (
-      star.name.toLowerCase().includes(search) ||
-      (star.gaiaId !== undefined &&
-        star.gaiaId.toLowerCase().includes(search))
+      star._id.toHexString().toLowerCase().includes(search)
     );
   });
 
@@ -30,21 +31,23 @@ function StarSearch(props: StarSearchProps) {
   };
 
   // pass the selected star to the parent component
-  const handleSelectStar = (star: StarInterface) => {
-    props.onSelectStar(star);
+  const handleSelectStar = (star: StarData) => {
+    // props.onSelectStar(star);
+    props.selectAndGoToStar(star);
     setSearchTerm('');
   };
 
   return (
     <div className="star-search">
-      <label htmlFor="star-search-input">
-        Search Stars
-      </label>
-
+      <div className='backgroundDiv'>
+        <label htmlFor="star-search-input">
+          Search Stars
+        </label>
+      </div>
       <input
         type="text"
         id="star-search-input"
-        placeholder="Search by name or Gaia ID"
+        placeholder="Search by name or id"
         value={searchTerm}
         onChange={handleSearchChange}
       />
@@ -57,16 +60,16 @@ function StarSearch(props: StarSearchProps) {
                 <button
                   type="button"
                   className="star-search-result"
-                  key={star.id}
+                  key={star._id.toHexString()}
                   onClick={() => handleSelectStar(star)}
                 >
-                  <span>{star.name}</span>
+                  <span>{star._id.toHexString()}</span>
 
-                  {star.gaiaId && (
+                  {/* {star.gaiaId && (
                     <span className="star-search-id">
                       Gaia ID: {star.gaiaId}
                     </span>
-                  )}
+                  )} */}
                 </button>
               );
             })

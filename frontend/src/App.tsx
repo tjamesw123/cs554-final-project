@@ -1,6 +1,6 @@
-import { useContext, useRef, useState, type Dispatch, type SetStateAction } from 'react'
+import { useContext, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import { Canvas, useFrame, type ThreeElements } from '@react-three/fiber'
-import { Stats, OrbitControls, Bvh, CameraControls, Grid, Instance, Instances} from '@react-three/drei'
+import { Stats, OrbitControls, Bvh, CameraControls, Grid, Instance, Instances, PositionMesh} from '@react-three/drei'
 // import { Grid, Center, AccumulativeShadows, RandomizedLight, Environment, useGLTF, CameraControls } from '@react-three/drei'
 import * as THREE from 'three'
 import {Star, StarRefsContext, StarRefsProvider, Stars} from './rendering.tsx'
@@ -18,31 +18,52 @@ import { data, type StarData } from './store'
 
 import { Perf } from 'r3f-perf'
 import { ObjectId } from 'bson'
+import { getCurrentUser } from './auth.tsx'
+import LoginModal from './components/modals/LoginModal.tsx'
+import SignUpModal from './components/modals/SignupModal.tsx'
 
+type StarRefsMap = Map<string, PositionMesh>;
 
+function selectAndGoToStar(star : StarData, starRefs : RefObject<StarRefsMap | null> | null, cameraControlsRef : RefObject<CameraControls | null>, setSelectedStar: Dispatch<SetStateAction<StarData | null>>) {
+  const mesh = starRefs?.current?.get(star._id.toHexString());
+  if (!mesh) return;
+  cameraControlsRef.current?.fitToBox(mesh, true);
+  setSelectedStar(star);
+}
 
-//temp star data
-const stars: StarInterface[] = [
-  {
-    id: '1',
-    name: 'Sirius',
-    spectralType: 'A1V',
-    distance: 8.6,
-    description: 'The brightest star in the night sky.'
+const levaTheme = {
+  colors: {
+    elevation1: '#16171d',
+    elevation2: '#1a2233',
+    elevation3: '#28547a',
+
+    accent1: '#ffffff',
+    accent2: '#ffffff',
+    accent3: '#ffffff',
+
+    highlight1: '#ffffff',
+    highlight2: '#d0d0d0',
+    highlight3: '#a0a0a0',
+
+    vivid1: '#28547a',
   },
-  {
-    id: '2',
-    name: 'Vega',
-    spectralType: 'A0V',
-    distance: 25
+  fonts: {
+    mono: 'monospace',
+    sans: 'Arial, sans-serif',
   },
-  {
-    id: '3',
-    name: 'Betelgeuse',
-    spectralType: 'M1-M2',
-    description: 'A red supergiant star in Orion.'
-  }
-];
+  radii: {
+    xs: '3px',
+    sm: '4px',
+    lg: '6px',
+  },
+  space: {
+    xs: '3px',
+    sm: '5px',
+    md: '8px',
+    rowGap: '7px',
+    colGap: '7px',
+  },
+};
 
 function App() { 
   const [count, setCount] = useState(0); 
@@ -50,12 +71,33 @@ function App() {
   const [enabledProfiler, setEnabledProfiler] = useState(true);
   // const { range } = useControls({ range: { value: 100, min: 0, max: 300, step: 10 } });
 
-  const { starsRendered } = useControls({ starsRendered: { value: 10000, min: 0, max: 10000, step: 10 } });
+  const { starsRendered } = useControls({ starsRendered: {  label: 'Stars', value: 10000, min: 0, max: 10000, step: 10 } });
 
   const cameraControlsRef = useRef<CameraControls>(null);
 
   const starRefs = useContext(StarRefsContext);
-  console.log(starRefs)
+
+  const sunData : StarData = {"_id": new ObjectId(), "starColor": new THREE.Color( 1, 0.945, 0.918 ), "position": [0,0,0],  "scale": 1.};
+
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [showSignUpModal, setShowSignUpModal] = useState(false);
+
+  const [loggedIn, setLoggedIn] = useState(false);
+  
+  // const [currentUser, setCurrentUser] = useState(getCurrentUser());
+
+
+  const handleOpenLoginModal = () => {
+    setShowLoginModal(true);
+  };
+  const handleOpenSignUpModal = () => {
+    setShowSignUpModal(true);
+  };
+
+  const handleCloseModals = () => {
+    setShowLoginModal(false);
+    setShowSignUpModal(false);
+  };
 
   // Keep track of the star selected from the search results
   const [selectedStar, setSelectedStar] = useState<StarData | null>(null);
@@ -63,111 +105,138 @@ function App() {
     <> 
     
     {/* Search through the available stars and update the selected star */}
-    {/* <StarSearch
-      stars={stars}
-      onSelectStar={setSelectedStar}
-    /> */}
-
-    {/* Display information about the selected star */}
-    {/* <StarSidebar
-      star={selectedStar}
-      onClose={() => setSelectedStar(null)}
-    /> */}
-      <button
-        type="button"
-        className="counter"
-        onClick={() => setCount((count) => count + 1)}
-      >
-        Count is {count}
-      </button>
-      <button
-        type="button"
-        className="counter"
-        onClick={() => setEnabledProfiler(!enabledProfiler)}
-      >
-        Profiler is {enabledProfiler ? "enabled" : "disabled"}
-      </button>
-
-      <button
-        type="button"
-        className="counter"
-        onClick={() => setEnabledBloom(!enabledBloom)}
-      >
-        Bloom is {enabledBloom ? "enabled" : "disabled"}
-      </button>
-      <div>
-        <Leva fill />
-      </div>
+    
+       <Canvas 
+            gl={{ antialias: false }} 
+            camera={{
+              near: 0.1,
+              far: 1000.0
+            }}
+          > 
+            <EffectComposer>
+              {enabledBloom ?
+              <Bloom
+                intensity={0.4} // The bloom intensity. // 5.0
+                kernelSize={KernelSize.SMALL} // blur kernel size
+                luminanceThreshold={0.9} // luminance threshold. Raise this value to mask out darker elements in the scene.
+                luminanceSmoothing={0.025} // smoothness of the luminance threshold. Range is [0, 1]
+                mipmapBlur={true} // Enables or disables mipmap blur.
+                resolutionX={Resolution.AUTO_SIZE} // The horizontal resolution.
+                resolutionY={Resolution.AUTO_SIZE} // The vertical resolution.
+              />
+              : ""
+              }
+            </EffectComposer>
+            
+            <Bvh firstHitOnly>
+              <Instances>
+                <sphereGeometry args={[0.45, 16, 16]} />
+                <meshBasicMaterial color={[1,1,1]} toneMapped={false} />
+                <Star key={"sun"}
+                  _id={sunData._id}
+                  cameraControlsRef={cameraControlsRef}
+                  starColor={sunData.starColor}
+                  position={sunData.position}
+                  scale={sunData.scale}
+                  onSelectStar={setSelectedStar}
+                />
+              </Instances>
+              <Stars 
+                data={data} 
+                limit={starsRendered} 
+                cameraControlsRef={cameraControlsRef} 
+                onSelectStar={setSelectedStar} 
+              />
+            </Bvh>
+            {/* data.length */}
+            <CameraControls ref={cameraControlsRef} />
+            <axesHelper args={[5]} />
+            {enabledProfiler ? <Perf /> : ""}
+            
+      </Canvas>
       
-      <button
-        type="button"
-        className="counter"
-        onClick={() => {
-          const mesh = starRefs?.current?.get(data[0]._id.toHexString());
-          if (!mesh) return;
-          cameraControlsRef.current?.fitToBox(mesh, true);
-          setSelectedStar(
-            {
-              "_id": data[0]._id, 
-              "starColor": data[0].starColor, 
-              "position": [mesh.position.x, mesh.position.y, mesh.position.z], 
-              "scale": data[0].scale ? data[0].scale : 1.
-            })
-        }
-      }
-      >
-        Go to first id of first star that's not the sun!
-      </button>
-      <p>{selectedStar ? selectedStar._id.toString() : "None selected"}</p>
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-      <Canvas 
-        gl={{ antialias: false }} 
-        camera={{
-          near: 0.1,
-          far: 1000.0
-        }}
-      > 
-         <EffectComposer>
-          {enabledBloom ?
-          <Bloom
-            intensity={0.4} // The bloom intensity. // 5.0
-            kernelSize={KernelSize.SMALL} // blur kernel size
-            luminanceThreshold={0.9} // luminance threshold. Raise this value to mask out darker elements in the scene.
-            luminanceSmoothing={0.025} // smoothness of the luminance threshold. Range is [0, 1]
-            mipmapBlur={true} // Enables or disables mipmap blur.
-            resolutionX={Resolution.AUTO_SIZE} // The horizontal resolution.
-            resolutionY={Resolution.AUTO_SIZE} // The vertical resolution.
-          />
-          : ""
-          }
-        </EffectComposer>
-        
-        <Bvh firstHitOnly>
-          <Instances>
-            <sphereGeometry args={[0.45, 16, 16]} />
-            <meshBasicMaterial color={[1,1,1]} toneMapped={false} />
-            <Star key={"sun"}
-              _id={new ObjectId()}
-              cameraControlsRef={cameraControlsRef}
-              starColor={new THREE.Color( 1, 0.945, 0.918 )}
-              position={[0,0,0]}
+      <div className="ui_layer">
+            <button
+              type="button"
+              className="counter"
+              onClick={() => setEnabledProfiler(!enabledProfiler)}
+            >
+              Profiler is {enabledProfiler ? "enabled" : "disabled"}
+            </button>
+
+            <button
+              type="button"
+              className="counter"
+              onClick={() => setEnabledBloom(!enabledBloom)}
+            >
+              Bloom is {enabledBloom ? "enabled" : "disabled"}
+            </button>
+            <button
+              type="button"
+              className="counter"
+              onClick={() => {
+                selectAndGoToStar(sunData, starRefs, cameraControlsRef, setSelectedStar);
+              }
+            }>Go to sun!
+            </button>
+            <button
+              type="button"
+              className="counter"
+              onClick={() => {
+                selectAndGoToStar(data[0], starRefs, cameraControlsRef, setSelectedStar);
+              }
+            }>Go to first id of first star that's not the sun!
+            </button>
+            <button
+              className='button'
+              onClick={() => {
+                handleOpenLoginModal();
+              }}
+            >
+              Login
+            </button>
+            <button
+              className='button'
+              onClick={() => {
+                handleOpenSignUpModal();
+              }}
+            >
+              Sign Up
+            </button>
+            <div className='bar'>
+              {/* hideTitleBar={true} */}
+
+              {/* titleBar={{drag: true, filter: false}} */}
+              <Leva theme={levaTheme} hideCopyButton fill={true} titleBar={false}/>
+            </div>
+            
+            {/* <p>{selectedStar ? selectedStar._id.toString() : "None selected"}</p> */}
+            {/* Display information about the selected star */}
+            <StarSidebar
+              star={selectedStar}
+              onClose={() => setSelectedStar(null)}
+            />
+            <StarSearch
+              stars={data}
+              selectAndGoToStar={(star) => selectAndGoToStar(star, starRefs, cameraControlsRef, setSelectedStar)}
               onSelectStar={setSelectedStar}
             />
-          </Instances>
-          <Stars 
-            data={data} 
-            limit={starsRendered} 
-            cameraControlsRef={cameraControlsRef} 
-            onSelectStar={setSelectedStar} 
-          />
-        </Bvh>
-        {/* data.length */}
-        <CameraControls ref={cameraControlsRef} />
-        <axesHelper args={[5]} />
-        {enabledProfiler ? <Perf /> : ""}
-        
-      </Canvas>
+
+      </div>
+      
+
+      {showLoginModal && (
+      <LoginModal
+        isOpen={showLoginModal}
+        handleClose={handleCloseModals}
+      />
+      )}
+      {showSignUpModal && (
+      <SignUpModal
+        isOpen={showSignUpModal}
+        handleClose={handleCloseModals}
+      />
+      )}
       
     </>
   )

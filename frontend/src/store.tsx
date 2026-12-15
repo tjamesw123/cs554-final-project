@@ -76,7 +76,8 @@ const randomEuler = (): Vector3Tuple => [Math.random() * Math.PI, Math.random() 
 
 const starDistanceScale = 5.;
 
-const defaultStarColor = new THREE.Color(0.2*starColorMult, 0.5*starColorMult, 0*starColorMult);
+// const defaultStarColor = new THREE.Color(0.2*starColorMult, 0.5*starColorMult, 0*starColorMult);
+const defaultStarColor = new THREE.Color(1*starColorMult, 0.933*starColorMult, 0.894*starColorMult);
 
 function codeNotFound(c : string) {
   console.log(c);

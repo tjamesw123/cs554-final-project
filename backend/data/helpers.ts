@@ -14,6 +14,17 @@ export const checkString = (theString: string) => {
     return theString.trim();
 };
 
+/**
+ * Check and throw if username isn't alphanumeric, 3-24 chars.
+ */
+export const checkUsername = (username: string) => {
+    username = checkString(username);
+    const alphaNumeric = /^[A-za-z0-9]*$/;
+    if (!alphaNumeric.test(username)) throw `${username} must be alphanumeric (letters and numbers only).`
+    checkStringLength(username, 3, 24);
+    return username;
+};
+
 /* Check and throw if ObjectId is not valid. Data-layer ObjectIds should
  * be treated as ObjectId objects instead of strings to avoid confusion.
  * If they're something client-facing, like a URL, use strings then.
@@ -87,8 +98,8 @@ export const checkEmail = (email: string) => {
  */
 export const checkStringLength = (
     theString: string,
-    min: integer,
-    max: integer
+    min: number,
+    max: number
 ) => {
     if (!max) {
         if (theString.length < min) {

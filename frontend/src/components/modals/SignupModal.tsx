@@ -5,7 +5,6 @@ import { pass } from 'three/tsl';
 import * as helpers from '../../helpers';
 import { register } from '../../auth';
 import axios from 'axios';
-// import * as helpers from '../../helpers.ts';
 
 //For react-modal
 ReactModal.setAppElement('#root');
@@ -104,6 +103,9 @@ function SignUpModal({isOpen, handleClose} : SignUpModalProps) {
               }
               
             } catch (err) {
+              if (typeof err === "string") {
+                setMessage(err);
+              }
               if (err instanceof Error) {
                 setMessage(err.message);
               }

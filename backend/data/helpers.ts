@@ -62,7 +62,7 @@ export const checkPassword = (password: string) => {
     }
 
     if (!numBool || !uppercaseBool || !lowercaseBool || !specialBool) {
-        throw `Validation: \"${password}\" must contain at least one lowercase letter, one uppercase letter, one number, and one special character.`;
+        throw `Validation: Password must contain at least one lowercase letter, one uppercase letter, one number, and one special character.`;
     }
     return password;
 };

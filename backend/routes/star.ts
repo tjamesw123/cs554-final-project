@@ -3,6 +3,7 @@ const router = Router();
 import { users } from "../config/mongoCollections.ts";
 import * as stars from '../data/stars.ts';
 import { searchStars } from '../data/elasticSearch.ts';
+import * as seed from '../data/seed.ts';
 import express, { type Express, type Request, type Response } from 'express';
 
 import fs from 'node:fs';
@@ -15,18 +16,22 @@ router.route('/').get(async (req, res) => {
     console.log(data);
     return res.status(200).json({"message":"hey! "+data.substring(0, data.length-2)});
   } catch (err) {
-    console.error(err);
-    return res.status(200).json({"message":"No api key!"});
+    if (err instanceof Error) {
+      console.error(err);
+      return res.status(200).json({"message":"No api key!"});
+    }
   }
 });
 
-router.route('/startest').get(async (req, res) => {
+router.route('/seed').get(async (req, res) => {
   try {
-    await stars.parseCsv();
+    await seed.parseCsv();
     return res.status(200).json({"test": "hello!"});
-  } catch (e) {
-    console.error(e);
-    return res.status(400).json({"error": e});
+  } catch (err) {
+    if (err instanceof Error) {
+      console.error(err);
+      return res.status(400).json({"error": err});
+    }
   }
 });
 
@@ -40,6 +45,14 @@ router.route('/all').get(async (req, res) => {
   //   console.error(err);
   //   return res.status(200).json({"message":"No api key!"});
   // }
+  try {
+    let starList = await stars.getAllStars();
+    console.log(starList);
+    return res.status(200).json({stars: starList});
+  } catch (e) {
+    console.error(e);
+    return res.status(500).json({"error": e});
+  }
   return res.status(200).json({"message":"get all stars info"});
 });
 

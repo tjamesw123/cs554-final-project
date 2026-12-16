@@ -107,13 +107,11 @@ export async function getInitialStarData() {
 
     const initialStarData = result.map((currstar) => (
       {
-        _id: new ObjectId(),
+        _id: new ObjectId(currstar._id),
         starColor: starColorsMap.get(currstar.simbad_spt ? currstar.simbad_spt.replaceAll(" ", "").replaceAll(">", "").replaceAll("=", "").replaceAll("esd", "")[0] : "K") ?? codeNotFound(currstar.simbad_spt), 
         position: [currstar.xg*starDistanceScale,currstar.yg*starDistanceScale,currstar.zg*starDistanceScale],
         scale: 1.
       }));
-
-    console.log(initialStarData);
 
     return initialStarData as StarData[];
 }

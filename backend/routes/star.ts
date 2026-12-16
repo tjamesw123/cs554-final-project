@@ -49,7 +49,7 @@ router.route('/all').get(async (req, res) => {
   // }
   try {
     let starList = await stars.getAllStars();
-    console.log(starList);
+    // console.log(starList);
     return res.status(200).json({stars: starList});
   } catch (err) {
     let theError = String(err);

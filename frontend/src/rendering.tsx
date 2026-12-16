@@ -52,7 +52,7 @@ interface DataProps {
 }
 
 interface StarsProps {
-  data: DataProps[]
+  data: StarData[]
   limit?: number
   cameraControlsRef : RefObject<CameraControls | null>
   onSelectStar: (star: StarData) => void

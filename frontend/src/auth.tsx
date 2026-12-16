@@ -1,15 +1,27 @@
 import axios from 'axios';
-import type { ObjectId } from 'bson';
+// import type { ObjectId } from 'bson';
+import { ObjectId } from 'bson';
 import type { SignupUser } from './components/modals/SignupModal';
 import type { LoginUser } from './components/modals/LoginModal';
 import type { Dispatch, SetStateAction } from 'react';
+import { codeNotFound, starColorsMap, starDistanceScale, type StarData } from './store';
 
 const API_URL = "http://localhost:3000/";
 
 
+
+
+type User = {
+    _id : ObjectId,
+    username : string,
+    email : string,
+    recentStars: ObjectId[],
+    savedStars: ObjectId[],
+    accessToken : string
+}
+
 type StarAPIData = {
-     _id: ObjectId;
-    categories: string,
+    _id: ObjectId,
     gaia_id: string,
     id_2mass: string,
     simbad_name: string,
@@ -25,14 +37,7 @@ type StarAPIData = {
     d: number
 }
 
-type User = {
-    _id : ObjectId,
-    username : string,
-    email : string,
-    recentStars: ObjectId[],
-    savedStars: ObjectId[],
-    accessToken : string
-}
+
 // {
 //         _id: theUser._id.toHexString(),
 //         username: theUser.username,
@@ -41,6 +46,7 @@ type User = {
 //         savedStars: theUser.savedStars,
 //         accessToken: token
 //     }
+
 
 
 export async function login(user : LoginUser) {
@@ -92,7 +98,22 @@ export function authHeader() {
 
 // Used for filling out the frontends starmap
 export async function getInitialStarData() {
-    return await axios.get(API_URL + 'star/all');
+    const request = await axios.get(API_URL + 'star/all');
+    if (request.data["error"]) {
+        return null; // internal server error
+    }
+    console.log(request.data)
+    const result = request.data["stars"].slice(0, 10000) as StarAPIData[];
+
+    const initialStarData = result.map((currstar) => (
+      {
+        _id: new ObjectId(currstar._id),
+        starColor: starColorsMap.get(currstar.simbad_spt ? currstar.simbad_spt.replaceAll(" ", "").replaceAll(">", "").replaceAll("=", "").replaceAll("esd", "")[0] : "K") ?? codeNotFound(currstar.simbad_spt), 
+        position: [currstar.xg*starDistanceScale,currstar.yg*starDistanceScale,currstar.zg*starDistanceScale],
+        scale: 1.
+      }));
+
+    return initialStarData as StarData[];
 }
 
 // Add to the recent star list

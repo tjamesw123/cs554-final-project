@@ -18,7 +18,7 @@ import { data, type StarData } from './store'
 
 import { Perf } from 'r3f-perf'
 import { ObjectId } from 'bson'
-import { getCurrentUser, getUserHistory, logout } from './auth.tsx'
+import { getCurrentUser, getInitialStarData, getUserHistory, logout } from './auth.tsx'
 import LoginModal from './components/modals/LoginModal.tsx'
 import SignUpModal from './components/modals/SignupModal.tsx'
 
@@ -65,8 +65,7 @@ const levaTheme = {
   },
 };
 
-function App() { 
-  const [count, setCount] = useState(0); 
+function App() {
   const [enabledBloom, setEnabledBloom] = useState(true);
   const [enabledProfiler, setEnabledProfiler] = useState(true);
   // const { range } = useControls({ range: { value: 100, min: 0, max: 300, step: 10 } });
@@ -83,6 +82,28 @@ function App() {
   const [showSignUpModal, setShowSignUpModal] = useState(false);
 
   const [loggedIn, setLoggedIn] = useState<boolean>(getCurrentUser() ? true : false);
+
+  const [data, setData] = useState<StarData[] | null>(null);
+  const [loading, setLoading] = useState(true);
+
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+
+        const initialData = await getInitialStarData();
+
+        setData(initialData);
+      } catch (error) {
+        console.error("Error fetching star data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   const handleOpenLoginModal = () => {
     setShowLoginModal(true);
@@ -102,7 +123,7 @@ function App() {
     <> 
     
     {/* Search through the available stars and update the selected star */}
-    
+       
        <Canvas 
             gl={{ antialias: false }} 
             camera={{
@@ -138,12 +159,13 @@ function App() {
                   onSelectStar={setSelectedStar}
                 />
               </Instances>
-              <Stars 
+              {data ? <Stars 
                 data={data} 
                 limit={starsRendered} 
                 cameraControlsRef={cameraControlsRef} 
                 onSelectStar={setSelectedStar} 
-              />
+              /> : ""}
+              
             </Bvh>
             {/* data.length */}
             <CameraControls ref={cameraControlsRef} />
@@ -181,7 +203,7 @@ function App() {
               type="button"
               className="counter"
               onClick={() => {
-                selectAndGoToStar(data[0], starRefs, cameraControlsRef, setSelectedStar);
+                data ? selectAndGoToStar(data[0], starRefs, cameraControlsRef, setSelectedStar) : "";
               }
             }>Go to first id of first star that's not the sun!
             </button>
@@ -235,17 +257,19 @@ function App() {
             <div className='bar'>
               <Leva theme={levaTheme} hideCopyButton fill={true} titleBar={false}/>
             </div>
+            {loading && <div>Loading stars...</div>}
             
             {/* Display information about the selected star */}
             <StarSidebar
               star={selectedStar}
               onClose={() => setSelectedStar(null)}
             />
-            <StarSearch
+            {data ? <StarSearch
               stars={data}
               selectAndGoToStar={(star) => selectAndGoToStar(star, starRefs, cameraControlsRef, setSelectedStar)}
               onSelectStar={setSelectedStar}
-            />
+            /> : ""}
+            
 
       </div>
       

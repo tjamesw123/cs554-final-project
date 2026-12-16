@@ -29,9 +29,12 @@ export const checkUsername = (username: string) => {
  * be treated as ObjectId objects instead of strings to avoid confusion.
  * If they're something client-facing, like a URL, use strings then.
  */
-export const checkId = (theId: ObjectId) => {
+export const checkId = (theId: ObjectId | string) => {
     if (!ObjectId.isValid(theId)) {
         throw `Validation: \"${theId}\" is not a valid ObjectId.`
+    }
+    if (typeof theId === "string") {
+        theId = new ObjectId(theId);
     }
     return theId;
 };

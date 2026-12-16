@@ -1,11 +1,12 @@
 import {Router, text} from 'express';
 const router = Router();
-import { users } from "../config/mongoCollections.ts";
 import * as stars from '../data/stars.ts';
 
 import fs from 'node:fs';
 import { verifyToken } from '../middleware.ts';
-import { createUser, loginUser } from '../data/users.ts';
+import { createUser, loginUser, getUserById } from '../data/users.ts';
+import * as favorites from '../data/favorites.ts';
+
 
 
 export type LoginUser = {
@@ -26,6 +27,7 @@ router.route('/signin').post(async (req, res) => {
     loginInfo.email = helpers.checkEmail(loginInfo.email);
     loginInfo.password = helpers.checkPassword(loginInfo.password);
   } catch (err) {
+    console.error(err);
      return res.status(400).json({"error" : "Invalid signin request"});
   }
  
@@ -81,10 +83,52 @@ router.route('/signup').post(async (req, res) => {
 });
 
 router.route('/favorite').get(verifyToken, async (req, res) => {
-  return res.status(200).json({"message":"favorites for logged in user"});
+  const theId = res.locals.userId;
+  let cleanId;
+  /* Check id */
+  try {
+    cleanId = helpers.checkId(theId);
+  } catch (err) {
+    let theError = String(err);
+    if (err instanceof Error) theError = err.message;
+    console.error(theError);
+    return res.status(400).json({"error": theError});
+  }
+
+  /* Check user, then get faves. */
+  try {
+    const starList = await favorites.getFavsByUserId(cleanId);
+    return res.status(200).json({"favorites": starList})
+  } catch (err) {
+    let theError = String(err);
+    if (err instanceof Error) theError = err.message;
+    console.error(theError);
+    return res.status(404).json({"error": theError});
+  }
 });
 
 router.route('/history').get(verifyToken, async (req, res) => {
+  const theId = res.locals.userId;
+  let cleanId;
+  /* Check id */
+  try {
+    cleanId = helpers.checkId(theId);
+  } catch (err) {
+    let theError = String(err);
+    if (err instanceof Error) theError = err.message;
+    console.error(theError);
+    return res.status(400).json({"error": theError});
+  }
+  /* Check user, then get recents. */
+  try {
+    const theUser = await getUserById(cleanId);
+    return res.status(200).json({"history": theUser.recentStars})
+  } catch (err) {
+    let theError = String(err);
+    if (err instanceof Error) theError = err.message;
+    console.error(theError);
+    return res.status(404).json({"error": theError});
+  }
   return res.status(200).json({"message":"history for logged in user"});
 });
 

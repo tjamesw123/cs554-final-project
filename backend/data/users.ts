@@ -15,7 +15,6 @@ type UserResponse = {
     username : string,
     email : string,
     recentStars: ObjectId[],
-    savedStars: ObjectId[],
     accessToken : string
 }
 
@@ -55,7 +54,6 @@ export const createUser = async (
         email:     cleanEmail,
         password:  hashedPassword,
         recentStars: [],
-        savedStars: []
     };
 
     const insertData = await userCollection.insertOne(newUser);
@@ -82,7 +80,6 @@ export const getUserById = async (theId: ObjectId) => {
         username: theUser.username,
         email: theUser.email,
         recentStars: theUser.recentStars,
-        savedStars: theUser.savedStars
     };
 };
 
@@ -122,7 +119,7 @@ export const loginUser = async (email: string, password: string) : Promise<UserR
     if (!JWT_SECRET) {
         throw new Error("JWT secret is not defined");
     }
-    const token = jwt.sign({ id: theUser.id },
+    const token = jwt.sign({ id: theUser._id },
                               JWT_SECRET,
                               {
                                 algorithm: 'HS256',
@@ -137,7 +134,56 @@ export const loginUser = async (email: string, password: string) : Promise<UserR
         username: theUser.username,
         email: theUser.email,
         recentStars: theUser.recentStars,
-        savedStars: theUser.savedStars,
         accessToken: token
     };
+};
+
+export const addRecentStar = async (userId: ObjectId, starId: ObjectId) => {
+    const RECENT_COUNT = 25;
+    const cleanUserId = helpers.checkId(userId);
+    const cleanStarId = helpers.checkId(starId);
+    const userCollection = await users();
+
+    if (!userCollection) {
+        throw new Error(`Users: User collection unavailable.`);
+    }
+
+    const theUser = await getUserById(cleanUserId);
+
+    const starCollection = await stars();
+    if (!starCollection) {
+        throw new Error(`Users: Star collection unavailable.`);
+    }
+    const theStar = await starCollection.findOne({_id: cleanStarId});
+    if (!theStar) {
+        throw new Error(`Users: Star with id \"${cleanStarId}\"not found.`);
+    }
+
+    let tempList = theUser.recentStars;
+    console.log(tempList);
+    if (tempList.length !== 0 && tempList[tempList.length - 1].equals(cleanStarId)) {
+        return theUser;
+    }
+
+    if (theUser.recentStars.length === RECENT_COUNT) {
+        tempList = tempList.slice(1);
+    }
+
+    tempList.push(cleanStarId);
+    const updatedUser = await userCollection.findOneAndUpdate(
+        { _id: cleanUserId},
+        { $set: { recentStars: tempList }},
+        { returnDocument: 'after' }
+    );
+
+    if (!updatedUser) {
+        throw new Error(`Users: User recent stars update failed.`)
+    }
+    return await getUserById(cleanUserId);
+};
+
+export const getRecentStarsById = async (userId: ObjectId) => {
+    let cleanUserId = helpers.checkId(userId);
+    let theUser = await getUserById(cleanUserId);
+    return theUser.recentStars;
 };

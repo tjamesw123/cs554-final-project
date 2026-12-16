@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ObjectId } from 'bson';
-import { getStarData, getStarName, getCurrentUser, type StarAPIData } from '../auth.tsx';
+import { getStarData, getStarName, getCurrentUser, favoriteStar, getUserFavorites, type StarAPIData } from '../auth.tsx';
 import './StarUI.css';
 interface StarSidebarProps {
   starId: string | null;
@@ -35,9 +35,11 @@ function StarSidebar({
   const [star, setStar] = useState<StarAPIData | null>(null);
   const [error, setError] = useState(''); 
   const currentUser = getCurrentUser();
-  const isFavorited = currentUser?.savedStars?.some(
-    (id) => String(id) === starId
-  ) ?? false;
+  const accessToken = currentUser?.accessToken;
+  const [isFavorited, setIsFavorited] = useState(false);
+  const [favoriteLoading, setFavoriteLoading] = useState(true);
+  const [favoriteUpdating, setFavoriteUpdating] = useState(false);
+  const [favoriteError, setFavoriteError] = useState('');
   // get the information for the star from mongo 
   useEffect(() => {
     if (!starId || starId === 'sun') return;
@@ -62,7 +64,70 @@ function StarSidebar({
     return () => {
       active = false;
     };
-  }, [starId]);
+  }, [starId]); 
+
+  // check if the selected star is already a favorited star
+  useEffect(() => {
+    setIsFavorited(false);
+    setFavoriteError('');
+    setFavoriteLoading(true);
+    if (!accessToken || !starId || starId === 'sun' || !ObjectId.isValid(starId)) {
+      setFavoriteLoading(false);
+      return;
+    }
+
+    let active = true;
+    getUserFavorites()
+      .then((response) => {
+        if (active) {
+          const favorites = response.data.favorites;
+          setIsFavorited(favorites.some(
+            (favorite: { starId: string }) => favorite.starId === starId
+          ));
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setFavoriteError('Favorite status is unavailable.');
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setFavoriteLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [starId, accessToken]);
+
+  // add or remove the selected star from favorites when selected 
+  const handleFavorite = async () => {
+    if (!currentUser || !starId || starId === 'sun' ||
+        !ObjectId.isValid(starId) || favoriteLoading ||
+        favoriteUpdating || favoriteError) return;
+
+    setFavoriteUpdating(true);
+    setFavoriteError('');
+
+    try {
+      const response = await favoriteStar(new ObjectId(starId));
+      // backend returns deleted if already favorited, 
+      // returns the starId if added to favorites
+      if (response.data.deleted === true) {
+        setIsFavorited(false);
+      } else if (String(response.data.starId) === starId) {
+        setIsFavorited(true);
+      } else {
+        throw new Error('Unexpected favorite response.');
+      }
+    } catch {
+      setFavoriteError('Unable to update favorite status.');
+    } finally {
+      setFavoriteUpdating(false);
+    }
+  }; 
 
   // hide the sidebar when not in use
   if (!starId) return null;
@@ -82,17 +147,29 @@ function StarSidebar({
         </button>
       </div>
       {currentUser && starId !== 'sun' && star && (
-        <button
-          type="button"
-          className={`star-favorite-button ${isFavorited ? 'favorited' : ''}`}
-          aria-pressed={isFavorited}
-          disabled
-        >
-          <span className="favorite-icon">
-            {isFavorited ? '★' : '☆'}
-          </span>
-          {isFavorited ? 'Remove from favorites' : 'Add to favorites'}
-        </button>
+        <>
+          <button
+            type="button"
+            className={`star-favorite-button ${isFavorited ? 'favorited' : ''}`}
+            aria-pressed={isFavorited}
+            onClick={handleFavorite}
+            disabled={favoriteLoading || favoriteUpdating || !!favoriteError}
+          >
+            <span className="favorite-icon">
+              {isFavorited ? '\u2605' : '\u2606'}
+            </span>
+            {favoriteLoading ? 'Checking favorites...' :
+              favoriteUpdating ? 'Updating favorites...' :
+              favoriteError ? 'Favorites unavailable' :
+              isFavorited ? 'Remove from favorites' : 'Add to favorites'}
+          </button>
+
+          {favoriteError && (
+            <p className="star-sidebar-notice">
+              {favoriteError}
+            </p>
+          )}
+        </>
       )}
 
       {navigationMessage && (

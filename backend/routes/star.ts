@@ -2,16 +2,11 @@ import {Router, text} from 'express';
 const router = Router();
 import * as userData from '../data/users.ts';
 import * as stars from '../data/stars.ts';
-<<<<<<< HEAD
-import * as seed from '../data/seed.ts'
-import * as favorites from '../data/favorites.ts';
-import * as helpers from '../data/helpers.ts';
-=======
 import { searchStars } from '../data/elasticSearch.ts';
 import * as seed from '../data/seed.ts';
->>>>>>> 7a0c0742aaeb1c9107f2886ad9c28c4415093f3b
+import * as favorites from '../data/favorites.ts';
+import * as helpers from '../data/helpers.ts';
 import express, { type Express, type Request, type Response } from 'express';
-import { ObjectId } from 'mongodb';
 
 import fs from 'node:fs';
 import { verifyToken, verifyOptional } from '../middleware.ts';

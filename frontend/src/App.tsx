@@ -66,7 +66,6 @@ const levaTheme = {
 function App() {
   const [enabledBloom, setEnabledBloom] = useState(true);
   const [enabledProfiler, setEnabledProfiler] = useState(true);
-  // const { range } = useControls({ range: { value: 100, min: 0, max: 300, step: 10 } });
 
   const { starsRendered } = useControls({ starsRendered: {  label: 'Stars', value: 10000, min: 0, max: 10000, step: 10 } });
 

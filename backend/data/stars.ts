@@ -23,7 +23,8 @@ export type StarAPIData = {
     xg: number,
     yg: number,
     zg: number,
-    d: number
+    d: number,
+    description: string | null
 };
 
 /* Get star by ID. Assumes ObjectId. */

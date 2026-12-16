@@ -1,4 +1,5 @@
 import {Router, text} from 'express';
+import axios from 'axios';
 const router = Router();
 import * as userData from '../data/users.ts';
 import * as stars from '../data/stars.ts';
@@ -11,6 +12,7 @@ import express, { type Express, type Request, type Response } from 'express';
 import fs from 'node:fs';
 import { verifyToken, verifyOptional } from '../middleware.ts';
 import { ObjectId } from 'mongodb';
+const API_URL = "https://asteriastar.com/api/v0/search"
 
 router.route('/').get(async (req, res) => {
   //code here for GET
@@ -112,20 +114,37 @@ router.route('/:id').get(verifyOptional, async (req, res) => {
     return res.status(400).json({"error": theError});
   }
 
+
+  let theStar;
   /* Get star */
   try {
     /* Convert straight to ObjectId before anything else. */
-    let theStar = await stars.getStarById(cleanStarId);
+    theStar = await stars.getStarById(cleanStarId);
     if (cleanUserId) {
       await userData.addRecentStar(cleanUserId, cleanStarId);
     }
-    return res.status(200).json({ star: theStar });
   } catch (err) {
     console.error(err)
     let theError = String(err);
     if (err instanceof Error) theError = err.message;
     return res.status(404).json({"error": theError});
   }
+  try {
+    const request = await axios.get(API_URL + `?type=star&q=${theStar.simbad_common || theStar.simbad_name}&limit=1`);
+    if (request.data.data.count === 0 || request.data["error"]) {
+      theStar.description = null;
+    } else {
+      console.log(request.data.data.results)
+      let theSummary = request.data.data.results[0].summary;
+      theSummary = helpers.checkString(theSummary);
+      theStar.description = theSummary;
+    }
+  } catch (err) {
+    /* Don't throw on failure, leave description unavailable */
+    console.error(err);
+    theStar.description = null;
+  }
+  return res.status(200).json({ star: theStar });
 });
 
 router.route('/:id/favorite').get(async (req, res) => {

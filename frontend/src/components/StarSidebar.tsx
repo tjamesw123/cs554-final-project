@@ -204,7 +204,10 @@ function StarSidebar({
         <>
           <div className="star-sidebar-details">
             <h3>Star Information</h3>
-
+            <p>
+              <strong>Description:</strong>{' '}
+              {star.description || 'Unavailable'}
+            </p>
             <p>
               <strong>Common name:</strong>{' '}
               {star.simbad_common || 'Unavailable'}

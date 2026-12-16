@@ -10,8 +10,7 @@ let client: ReturnType<typeof getElasticClient> | undefined;
 
 try {
     client = getElasticClient();
-    const reset = process.argv.includes('--reset');
-    const result = await indexStarsFromMongo(reset);
+    const result = await indexStarsFromMongo(true);
     console.log('Indexing complete:', result);
 } catch (error) {
     console.error('Indexing failed:', error);

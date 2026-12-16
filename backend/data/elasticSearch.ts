@@ -156,7 +156,7 @@ export const indexStarsFromMongo = async (reset = false) => {
     if (reset) {
         if (await collection.countDocuments({}) === 0) {
             throw new Error('Cannot rebuild the index from an empty stars collection.');
-    }
+        }
 
         await resetStarIndex();
     } else {

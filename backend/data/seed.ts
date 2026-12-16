@@ -57,7 +57,6 @@ export const parseCsv = async () => {
                 key.column === "d"
             ) {
                 if (Number.isNaN(Number(value))) {
-                    //throw (`Error: \'${key.column}: ${value}\' is not a valid number.`);
                     return null;
                 }
                 return Number(value);
@@ -70,7 +69,6 @@ export const parseCsv = async () => {
             }
             if (key.column === "simbad_spt") {
                 if (!([..."OBAFGKMLTYDC"].some(c => value.toUpperCase().includes(c)))) {
-                    console.error(`SPT: \'${value}\'`);
                     return null;
                 }
             }
@@ -82,16 +80,17 @@ export const parseCsv = async () => {
     for await (const record of theParser) {
         const data = record as starCSV;
         data._id = new ObjectId();
-        // console.log(data);
         starList.push(data);
     }
 
     /* Avoid extra overhead on the insert, also to make sure it's actually working */
     const BUFSIZE = 1000;
-    const starCollection = await stars();
+    let starCollection = await stars();
     if (starCollection === undefined) {
         throw `Seed: error: starCollection failed to initialize.`;
     }
+
+    await starCollection.drop();
 
     /* TODO: DROP STAR TABLE IF INITIALIZED ALREADY */
     for (let i = 0; i < starList.length; i += BUFSIZE) {

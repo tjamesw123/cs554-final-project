@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ObjectId } from 'bson';
-import { getStarData, getStarName, getCurrentUser, favoriteStar, getUserFavorites, type StarAPIData } from '../auth.tsx';
+import { getStarData, getStarName, getCurrentUser, favoriteStar, getUserFavorites, type StarAPIData, getFavoriteCountStar } from '../auth.tsx';
 import './StarUI.css';
 interface StarSidebarProps {
   starId: string | null;
@@ -33,6 +33,7 @@ function StarSidebar({
 }: StarSidebarProps) {
 
   const [star, setStar] = useState<StarAPIData | null>(null);
+  const [favCount, setFavCount] = useState<number | null>(null);
   const [error, setError] = useState(''); 
   const currentUser = getCurrentUser();
   const accessToken = currentUser?.accessToken;
@@ -65,6 +66,28 @@ function StarSidebar({
       active = false;
     };
   }, [starId]); 
+
+  useEffect(() => {
+    if (!starId || starId === 'sun') return;
+    let active = true;
+    if (!ObjectId.isValid(starId)) {
+      setError('Invalid star ID.');
+      return;
+    }
+
+    getFavoriteCountStar(new ObjectId(starId))
+      .then((response) => {
+        if (active) {
+          setFavCount(response.data.favorites.length);
+          setError('');
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setError('Favorites information is unavailable.');
+        }
+      });
+  }, [starId, isFavorited])
 
   // check if the selected star is already a favorited star
   useEffect(() => {
@@ -169,6 +192,9 @@ function StarSidebar({
               {favoriteError}
             </p>
           )}
+          <p className='star-sidebar-notice'>
+            Favorites: {favCount}
+          </p>
         </>
       )}
 

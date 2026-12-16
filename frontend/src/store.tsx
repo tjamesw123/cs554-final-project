@@ -30,7 +30,7 @@ export const starColorsMap = new Map<string, THREE.Color>([
   ["G", new THREE.Color(1*starColorMult, 0.933*starColorMult, 0.894*starColorMult)], // G Class
   ["K", new THREE.Color(1*starColorMult, 0.725*starColorMult, 0.569*starColorMult)], // K Class
   ["M", new THREE.Color(1*starColorMult, 0.416*starColorMult, 0.208*starColorMult)], // M Class
-  ["L", new THREE.Color(1*starColorMult, 0.125*starColorMult, 0.024*starColorMult)], // L Classw
+  ["L", new THREE.Color(1*starColorMult, 0.125*starColorMult, 0.024*starColorMult)], // L Class
   ["T", new THREE.Color(1*starColorMult, 0.02*starColorMult, 0*starColorMult)], // T Class
   ["Y", new THREE.Color(1*starColorMult, 0*starColorMult, 0*starColorMult)], // Y Class
   ["D", new THREE.Color(0.8, 0.8, 0.8)], // White dwarf class

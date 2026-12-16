@@ -64,27 +64,11 @@ function StarSidebar({
   if (!starId) return null;
   return (
     <aside className="star-sidebar">
-
-      <div className="star-sidebar-header">
+            <div className="star-sidebar-header">
         <h2>
-          {starId === 'sun' ? (
-            <div className="star-sidebar-details">
-              <h3>Star Information</h3>
-              <p>
-                <strong>Common name:</strong> Sun
-              </p>
-
-              <p>
-                <strong>Spectral type:</strong> G2V
-              </p>
-              <p>
-                <strong>Absolute magnitude:</strong> 4.83
-              </p>
-
-              <p>Star not in catalog.</p>
-            </div>
-          ) : error ? (
-          <button
+          {starId === 'sun' ? 'Sun' : star ? getStarName(star) : 'Star Information'}
+        </h2>
+        <button
           type="button"
           className="star-sidebar-close"
           onClick={onClose}
@@ -100,10 +84,24 @@ function StarSidebar({
         </p>
       )}
 
-      {starId === 'sun' ? (
-        <p>
-          The Sun is rendered separately at the center of the star map.
-        </p>
+            {starId === 'sun' ? (
+        <div className="star-sidebar-details">
+          <h3>Star Information</h3>
+
+          <p>
+            <strong>Common name:</strong> Sun
+          </p>
+
+          <p>
+            <strong>Spectral type:</strong> G2V
+          </p>
+
+          <p>
+            <strong>Absolute magnitude:</strong> 4.83
+          </p>
+
+          <p>Star not in GCNS catalog.</p>
+        </div>
       ) : error ? (
         <p>{error}</p>
       ) : !star ? (

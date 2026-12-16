@@ -49,6 +49,7 @@ router.route('/all').get(async (req, res) => {
   try {
     const starList = await stars.getAllStars();
     return res.status(200).json({ stars: starList });
+
   } catch (e) {
     console.error(e);
     return res.status(500).json({ error: 'Unable to retrieve stars.' });
@@ -119,7 +120,5 @@ router.route('/:id/unfavorite').post(verifyToken, async (req, res) => {
 
   return res.status(200).json({"message":"unfavorite star"});
 });
-
-
 
 export default router;

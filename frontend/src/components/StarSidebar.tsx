@@ -67,12 +67,24 @@ function StarSidebar({
 
       <div className="star-sidebar-header">
         <h2>
-          {starId === 'sun'
-            ? 'Sun'
-            : star?.simbad_common || star?.simbad_name || 'Star Information'}
-        </h2>
+          {starId === 'sun' ? (
+            <div className="star-sidebar-details">
+              <h3>Star Information</h3>
+              <p>
+                <strong>Common name:</strong> Sun
+              </p>
 
-        <button
+              <p>
+                <strong>Spectral type:</strong> G2V
+              </p>
+              <p>
+                <strong>Absolute magnitude:</strong> 4.83
+              </p>
+
+              <p>Star not in catalog.</p>
+            </div>
+          ) : error ? (
+          <button
           type="button"
           className="star-sidebar-close"
           onClick={onClose}

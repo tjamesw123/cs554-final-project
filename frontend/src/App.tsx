@@ -10,10 +10,10 @@ import {Bloom, EffectComposer} from '@react-three/postprocessing'
 import { KernelSize, Resolution } from 'postprocessing'
 import { Leva, useControls } from 'leva'
 import './App.css'
-import { data, type StarData } from './store'
+import { type StarData } from './store'
 import { Perf } from 'r3f-perf'
 import { ObjectId } from 'bson'
-import { getCurrentUser, getUserHistory, logout, type StarSearchResult } from './auth.tsx'
+import { getCurrentUser, getInitialStarData, getUserHistory, logout, type StarSearchResult } from './auth.tsx'
 import LoginModal from './components/modals/LoginModal.tsx'
 import SignUpModal from './components/modals/SignupModal.tsx'
 
@@ -80,6 +80,28 @@ function App() {
 
   const [loggedIn, setLoggedIn] = useState<boolean>(getCurrentUser() ? true : false);
 
+  const [data, setData] = useState<StarData[] | null>(null);
+  const [loading, setLoading] = useState(true);
+
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+
+        const initialData = await getInitialStarData();
+
+        setData(initialData);
+      } catch (error) {
+        console.error("Error fetching star data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
   const handleOpenLoginModal = () => {
     setShowLoginModal(true);
   };
@@ -110,9 +132,9 @@ function App() {
   // handle a star selected from elasticsearch search results 
   const handleSearchStar = (star: StarSearchResult) => {
     setSelectedStarId(star.mongoId);
-    const index = data.findIndex(
+    const index = data?.findIndex(
     item => item._id.toHexString() === star.mongoId
-    );
+    ) ?? -1;
 
     const visible = index >= 0 && index < starsRendered;
     const moved = visible && goToStar(
@@ -137,7 +159,6 @@ function App() {
     <> 
     
     {/* Search through the available stars and update the selected star */}
-    
        <Canvas 
             gl={{ antialias: false }} 
             camera={{
@@ -173,12 +194,12 @@ function App() {
                   onSelectStar={handleSunSelect}
                 />
               </Instances>
-              <Stars 
+              {data ? <Stars
                 data={data}
                 limit={starsRendered}
                 cameraControlsRef={cameraControlsRef}
                 onSelectStar={handleMapStar}
-              />
+              /> : ""}
             </Bvh>
             {/* data.length */}
             <CameraControls ref={cameraControlsRef} />
@@ -204,26 +225,22 @@ function App() {
             >
               Bloom is {enabledBloom ? "enabled" : "disabled"}
             </button>
-            <button
+                        <button
               type="button"
               className="counter"
-              onClick={() => {
-                selectAndGoToStar(sunData, starRefs, cameraControlsRef, setSelectedStar);
-              }
-            }>Go to sun!
+              onClick={() => {goToStar(sunData._id.toHexString(), starRefs, cameraControlsRef); handleSunSelect();}}
+            >Go to sun!
             </button>
             <button
               type="button"
               className="counter"
-              onClick={() => {goToStar(sunData._id.toHexString(), starRefs, cameraControlsRef); handleSunSelect();}}  
+              onClick={() => {if (data?.length) {goToStar(data[0]._id.toHexString(), starRefs, cameraControlsRef); handleMapStar(data[0]);}}}
             >Go to first id of first star that's not the sun!
             </button>
             <button
               type="button"
               className="counter"
-              onClick={() => {
-                if (data.length) { goToStar(data[0]._id.toHexString(), starRefs, cameraControlsRef); handleMapStar(data[0]); }
-              }}
+              onClick={() => {getUserHistory().then(response => console.log(response.data)).catch(error => console.error(error));}}
             >Request user star history
             </button>
 
@@ -267,6 +284,7 @@ function App() {
             <div className='bar'>
               <Leva theme={levaTheme} hideCopyButton fill={true} titleBar={false}/>
             </div>
+            {loading && <div>Loading stars...</div>}
             
             {/* Display information about the selected star */} 
             <StarSidebar

@@ -37,7 +37,8 @@ type User = {
 
 export type StarAPIData = StarFields & {
     _id: string;
-    description: string
+    description: string;
+    cache: { hit: boolean; key: string; };
 };
 
 export type StarSearchResult = StarFields & {

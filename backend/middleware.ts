@@ -22,6 +22,8 @@
 // };
 
 import { type Request, type Response, type NextFunction } from 'express';
+import * as helpers from './data/helpers.ts';
+import client from './config/redis.ts';
 import jwt from 'jsonwebtoken';
 
 // middleware
@@ -83,4 +85,46 @@ export const verifyOptional = (req: Request, res: Response, next: NextFunction) 
             res.locals.userId = decoded.id;
             next();
         });
+};
+
+export const checkForCache = async (req: Request, res: Response, next: NextFunction) => {
+    let starId = req.params.id;
+    let cleanId;
+    try {
+        if (typeof starId !== "string") {
+            throw new Error('Invalid type for starId.');
+        }
+        cleanId = helpers.checkId(starId);
+    } catch (err) {
+        console.error(err);
+        let theError = String(err);
+        if (err instanceof Error) theError = err.message;
+        return res.status(400).json({"error": theError});
+    }
+
+    let key = `${cleanId.toString()}`;
+    let exists = await client.exists(key);
+    if (exists) {
+        try { 
+            const redisCache = await client.get(key);
+            if (!redisCache) {
+                throw `Error with Redis cache.`;
+            }
+            let thisObject = JSON.parse(redisCache);
+
+            const cache = {
+                'hit': true,
+                'key': key
+            }
+            thisObject.cache = cache;
+            console.log("hit em baby!");
+            return res.status(200).json({"star": thisObject});
+        } catch (err) {
+            console.error(err);
+            let theError = String(err);
+            if (err instanceof Error) theError = err.message;
+            return res.status(503).json({"error": theError});
+        }
+    }
+    next();
 };

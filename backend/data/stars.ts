@@ -9,6 +9,7 @@ import * as userData from './users.ts';
 import * as helpers from './helpers.ts';
 
 export type StarAPIData = {
+    cache: { hit: boolean; key: string; };
     _id: ObjectId,
     categories: string,
     gaia_id: string,

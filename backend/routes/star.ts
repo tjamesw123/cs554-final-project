@@ -10,8 +10,9 @@ import * as helpers from '../data/helpers.ts';
 import express, { type Express, type Request, type Response } from 'express';
 
 import fs from 'node:fs';
-import { verifyToken, verifyOptional } from '../middleware.ts';
+import { verifyToken, verifyOptional, checkForCache } from '../middleware.ts';
 import { ObjectId } from 'mongodb';
+import client from '../config/redis.ts';
 const API_URL = "https://asteriastar.com/api/v0/search"
 
 router.route('/').get(async (req, res) => {
@@ -95,14 +96,18 @@ router.route('/search').get(async (req, res) => {
   }
 });
 
-router.route('/:id').get(verifyOptional, async (req, res) => {
+router.route('/:id').get([verifyOptional, checkForCache], async (req: Request, res: Response) => {
   let userId = res.locals.userId;
   let starId = req.params.id;
   let cleanStarId;
   let cleanUserId;
+  let key;
 
   /* check ID*/
   try {
+    if (typeof starId !== "string") {
+      throw new Error('Invalid type for starId.');
+    }
     cleanStarId = helpers.checkId(starId);
     if (userId) {
       cleanUserId = helpers.checkId(userId);
@@ -144,7 +149,23 @@ router.route('/:id').get(verifyOptional, async (req, res) => {
     console.error(err);
     theStar.description = null;
   }
-  return res.status(200).json({ star: theStar });
+
+  /* Cache for Redis */
+  try {
+    key = `${cleanStarId.toString()}`;
+    await client.set(key, JSON.stringify(theStar));
+    const cache = {
+      "hit": false,
+      "key": key
+    };
+    theStar.cache = cache;
+  } catch (err) {
+    let theError = String(err);
+    if (err instanceof Error) theError = err.message;
+    console.error(theError);
+    return res.status(502).json({"error": theError});
+  }
+  return res.status(200).json({ "star": theStar });
 });
 
 router.route('/:id/favorite').get(async (req, res) => {

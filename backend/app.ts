@@ -1,6 +1,7 @@
 
 import express from 'express';
 import cors from 'cors';
+import client from './config/redis.ts';
 const app = express();
 import configRoutes from './routes/index.ts';
 // import session from 'express-session';
@@ -25,6 +26,8 @@ app.use(cors());
 // }));
 
 configRoutes(app);
+
+await client.connect();
 
 app.listen(3000, () => {
   console.log("We've now got a server!");

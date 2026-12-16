@@ -54,7 +54,7 @@ export const parseCsv = async () => {
                 key.column === "g" ||
                 key.column === "m" ||
                 key.column === "b_r" ||
-                key.column === "d" 
+                key.column === "d"
             ) {
                 if (Number.isNaN(Number(value))) {
                     //throw (`Error: \'${key.column}: ${value}\' is not a valid number.`);

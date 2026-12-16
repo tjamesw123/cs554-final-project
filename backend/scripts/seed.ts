@@ -2,7 +2,7 @@ import { getElasticClient } from '../config/elasticConnection.ts';
 import { closeConnection } from '../config/mongoConnection.ts';
 import { indexStarsFromMongo } from '../data/elasticSearch.ts';
 import * as seed from '../data/seed.ts';
-import { users } from '../config/mongoCollections.ts';
+import { favorites, users } from '../config/mongoCollections.ts';
 import { ObjectId } from 'mongodb';
 import { createClient } from 'redis';
 
@@ -61,5 +61,13 @@ const userList = [{
     }];
 
 await userCollection.insertMany(userList);
+
+let favoriteCollection = await favorites();
+if (favoriteCollection === undefined) {
+    throw `Seed: error: favoriteCollection failed to initialize.`;
+}
+
+await favoriteCollection.drop();
+console.log("Clear favorite collection.");
 
 await closeConnection();

@@ -2,22 +2,6 @@ import type { Vector3Tuple } from 'three'
 import * as THREE from 'three'
 import { ObjectId } from 'bson'
 
-// {
-//     "gaia_id": "Gaia EDR3 5853498713190525696",
-//     "id_2mass": "",
-//     "simbad_name": "NAME Proxima Centauri",
-//     "simbad_xmatch": "gcns",
-//     "simbad_common": "",
-//     "simbad_spt": "M5.5Ve",
-//     "flythrucode": "N|P",
-//     "g": 8.985,
-//     "m": 13.412,
-//     "b_r": 3.805,
-//     "xg": 0.903,
-//     "yg": -0.937,
-//     "zg": -0.044,
-//     "d": 1.302
-// },
 
 
 const starColorMult = 2.;
@@ -55,10 +39,6 @@ type GaiaStar = {
   d: number
 }
 
-import starData from './gcns4_data.json'
-
-const stars = starData as GaiaStar[]
-
 
 export type StarData = {
   _id: ObjectId,
@@ -66,12 +46,6 @@ export type StarData = {
   position: Vector3Tuple,
   scale: number,
 }
-
-const randomVector = (r: number): Vector3Tuple => [r / 2 - Math.random() * r, r / 2 - Math.random() * r, r / 2 - Math.random() * r]
-
-const randomEuler = (): Vector3Tuple => [Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI]
-
-// export const data: StarData[] = Array.from({ length: 1000 }, () => ({random: Math.random(), starColor: new THREE.Color( Math.random()*2, Math.random()*2, Math.random()*2 ), position: randomVector(100), rotation: randomEuler()}))
 
 export const starDistanceScale = 5.;
 
@@ -81,11 +55,3 @@ export function codeNotFound(c : string) {
   console.log(c);
   return defaultStarColor;
 }
-
-export const data: StarData[] = stars.slice(0, 10000).map((currstar) => (
-  {
-    _id: new ObjectId(),
-    starColor: starColorsMap.get(currstar.simbad_spt ? currstar.simbad_spt.replaceAll(" ", "").replaceAll(">", "").replaceAll("=", "").replaceAll("esd", "")[0] : "K") ?? codeNotFound(currstar.simbad_spt), 
-    position: [currstar.xg*starDistanceScale,currstar.yg*starDistanceScale,currstar.zg*starDistanceScale],
-    scale: 1.
-  }))

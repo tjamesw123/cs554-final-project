@@ -4,6 +4,7 @@ import { indexStarsFromMongo } from '../data/elasticSearch.ts';
 import * as seed from '../data/seed.ts';
 import { users } from '../config/mongoCollections.ts';
 import { ObjectId } from 'mongodb';
+import { createClient } from 'redis';
 
 export async function indexSeed(reset : boolean) {
     let client: ReturnType<typeof getElasticClient> | undefined;
@@ -39,6 +40,12 @@ let userCollection = await users();
 if (userCollection === undefined) {
     throw `Seed: error: userCollection failed to initialize.`;
 }
+
+/* Clear out Redis cache */
+const client = createClient();
+await client.connect();
+await client.flushAll();
+await client.quit();
 
 await userCollection.drop();
 

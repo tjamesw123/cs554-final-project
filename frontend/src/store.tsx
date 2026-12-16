@@ -22,7 +22,7 @@ import { ObjectId } from 'bson'
 
 const starColorMult = 2.;
 
-const starColorsMap = new Map<string, THREE.Color>([
+export const starColorsMap = new Map<string, THREE.Color>([
   ["O", new THREE.Color(0.318*starColorMult, 0.588*starColorMult, 1*starColorMult)], // O Class
   ["B", new THREE.Color(0.424*starColorMult, 0.675*starColorMult, 1*starColorMult)], // B Class
   ["A", new THREE.Color(0.639*starColorMult, 0.812*starColorMult, 1*starColorMult)], // A Class
@@ -73,12 +73,11 @@ const randomEuler = (): Vector3Tuple => [Math.random() * Math.PI, Math.random() 
 
 // export const data: StarData[] = Array.from({ length: 1000 }, () => ({random: Math.random(), starColor: new THREE.Color( Math.random()*2, Math.random()*2, Math.random()*2 ), position: randomVector(100), rotation: randomEuler()}))
 
-const starDistanceScale = 5.;
+export const starDistanceScale = 5.;
 
-// const defaultStarColor = new THREE.Color(0.2*starColorMult, 0.5*starColorMult, 0*starColorMult);
-const defaultStarColor = new THREE.Color(1*starColorMult, 0.933*starColorMult, 0.894*starColorMult);
+export const defaultStarColor = new THREE.Color(1*starColorMult, 0.933*starColorMult, 0.894*starColorMult);
 
-function codeNotFound(c : string) {
+export function codeNotFound(c : string) {
   console.log(c);
   return defaultStarColor;
 }
@@ -88,5 +87,5 @@ export const data: StarData[] = stars.slice(0, 10000).map((currstar) => (
     _id: new ObjectId(),
     starColor: starColorsMap.get(currstar.simbad_spt ? currstar.simbad_spt.replaceAll(" ", "").replaceAll(">", "").replaceAll("=", "").replaceAll("esd", "")[0] : "K") ?? codeNotFound(currstar.simbad_spt), 
     position: [currstar.xg*starDistanceScale,currstar.yg*starDistanceScale,currstar.zg*starDistanceScale],
-    scale: currstar.m
+    scale: 1.
   }))

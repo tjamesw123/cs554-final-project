@@ -74,6 +74,24 @@ router.route('/common').get(async (req, res) => {
   }
 });
 
+router.route('/search').get(async (req, res) => {
+  const query = req.query.q;
+  if (typeof query !== 'string' || !query.trim() || query.trim().length > 200) {
+    return res.status(400).json({ error: 'A search query of 1 to 200 characters is required.' });
+  }
+
+  try {
+    const results = await searchStars(query.trim());
+    return res.status(200).json({
+      query: query.trim(),
+      count: results.length,
+      results
+    });
+  } catch (error) {
+    console.error('Star search failed:', error);
+    return res.status(503).json({ error: 'Unable to search stars.' });
+  }
+});
 
 router.route('/:id').get(verifyOptional, async (req, res) => {
   let userId = res.locals.userId;
@@ -101,7 +119,7 @@ router.route('/:id').get(verifyOptional, async (req, res) => {
     if (cleanUserId) {
       await userData.addRecentStar(cleanUserId, cleanStarId);
     }
-    return res.status(200).json(theStar);
+    return res.status(200).json({ star: theStar });
   } catch (err) {
     console.error(err)
     let theError = String(err);

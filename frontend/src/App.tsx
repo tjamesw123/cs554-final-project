@@ -5,6 +5,7 @@ import { Stats, OrbitControls, Bvh, CameraControls, Grid, Instance, Instances, P
 import * as THREE from 'three'
 import {Star, StarRefsContext, StarRefsProvider, Stars} from './rendering.tsx'
 import StarSearch from './components/StarSearch'; 
+import Favorites from './components/Favorites';
 import StarSidebar from './components/StarSidebar' 
 import {Bloom, EffectComposer} from '@react-three/postprocessing'
 import { KernelSize, Resolution } from 'postprocessing'
@@ -20,7 +21,7 @@ import SignUpModal from './components/modals/SignupModal.tsx'
 type StarRefsMap = Map<string, PositionMesh>;
 
 // moves the camera to the selected star
-function goToStar(id: string, starRefs: RefObject<StarRefsMap | null> | null, cameraControlsRef: RefObject<CameraControls | null>) {
+export function goToStar(id: string, starRefs: RefObject<StarRefsMap | null> | null, cameraControlsRef: RefObject<CameraControls | null>) {
   const mesh = starRefs?.current?.get(id);
   if (!mesh || !cameraControlsRef.current) {
     return false;
@@ -291,6 +292,9 @@ function App() {
               navigationMessage={navigationMessage}
               onClose={handleCloseSidebar}
             />
+            <Favorites>
+
+            </Favorites>
             <StarSearch
               onSelectStar={handleSearchStar} 
             />

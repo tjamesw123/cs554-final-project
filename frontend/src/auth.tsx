@@ -157,7 +157,7 @@ export async function searchStars(query: string) {
 }
 
 export async function favoriteStar(_id : ObjectId) {
-    return await axios.post(API_URL + 'star/'+_id.toHexString()+'/favorite', { headers: authHeader() });
+    return await axios.post(API_URL + 'star/'+_id.toHexString()+'/favorite', {}, { headers: authHeader() });
 }
 
 export async function unfavoriteStar(_id : ObjectId) {

@@ -1,78 +1,107 @@
-
-import {useState} from 'react';
-import type {StarInterface} from './StarSidebar.tsx';
+import { useEffect, useState, type ChangeEvent } from 'react';
+import { getStarName, searchStars, type StarSearchResult } from '../auth.tsx';
 import './StarUI.css';
-import type { StarData } from '../store.tsx';
 
 interface StarSearchProps {
-  stars: StarData[];
-  selectAndGoToStar: (star: StarData) => void;
-  onSelectStar: (star: StarData) => void;
+  onSelectStar: (star: StarSearchResult) => void;
 }
 
-function StarSearch(props: StarSearchProps) {
+function StarSearch({ onSelectStar }: StarSearchProps) {
   const [searchTerm, setSearchTerm] = useState('');
+  const [results, setResults] = useState<StarSearchResult[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  // filter the stars based on the name or Gaia ID entered
-  // const filteredStars = props.stars;
-  const filteredStars = props.stars.filter((star) => {
-    const search = searchTerm.toLowerCase().trim();
+  // search Elasticsearch when the user is no longer typeing 
+  useEffect(() => {
+    const query = searchTerm.trim();
+    if (!query) return;
+    let active = true;
+    const timeout = window.setTimeout(async () => {
+      try {
+        const stars = await searchStars(query);
 
-    return (
-      star._id.toHexString().toLowerCase().includes(search)
-    );
-  });
+        if (active) {
+          setResults(stars);
+        }
+      } catch {
+        if (active) {
+          setError('Unable to search stars.');
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }, 300);
 
-  // update the search field when the user types
-  const handleSearchChange = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    setSearchTerm(event.target.value);
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+    };
+  }, [searchTerm]);
+
+  const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value;
+    setSearchTerm(value);
+    setResults([]);
+    setError('');
+    setLoading(Boolean(value.trim()));
   };
 
-  // pass the selected star to the parent component
-  const handleSelectStar = (star: StarData) => {
-    // props.onSelectStar(star);
-    props.selectAndGoToStar(star);
+  const handleSelectStar = (star: StarSearchResult) => {
+    onSelectStar(star);
     setSearchTerm('');
+    setResults([]);
+    setLoading(false);
+    setError('');
   };
 
   return (
     <div className="star-search">
-      <div className='backgroundDiv'>
+      <div className="backgroundDiv">
         <label htmlFor="star-search-input">
           Search Stars
         </label>
       </div>
+
       <input
         type="text"
         id="star-search-input"
-        placeholder="Search by name or id"
+        placeholder="Search by name, Gaia ID or spectral type"
         value={searchTerm}
+        maxLength={200}
         onChange={handleSearchChange}
       />
 
       {searchTerm.trim() !== '' && (
         <div className="star-search-results">
-          {filteredStars.length > 0 ? (
-            filteredStars.slice(0, 10).map((star) => {
-              return (
-                <button
-                  type="button"
-                  className="star-search-result"
-                  key={star._id.toHexString()}
-                  onClick={() => handleSelectStar(star)}
-                >
-                  <span>{star._id.toHexString()}</span>
+          {loading ? (
+            <p>Searching stars...</p>
+          ) : error ? (
+            <p>{error}</p>
+          ) : results.length > 0 ? (
+            results.map((star) => (
+              <button
+                type="button"
+                className="star-search-result"
+                key={star.mongoId}
+                onClick={() => handleSelectStar(star)}
+              >
+                <span>{getStarName(star)}</span>
+                {star.gaia_id && (
+                  <span className="star-search-id">
+                    {star.gaia_id}
+                  </span>
+                )}
 
-                  {/* {star.gaiaId && (
-                    <span className="star-search-id">
-                      Gaia ID: {star.gaiaId}
-                    </span>
-                  )} */}
-                </button>
-              );
-            })
+                {star.simbad_spt && (
+                  <span className="star-search-id">
+                    Spectral type: {star.simbad_spt}
+                  </span>
+                )}
+              </button>
+            ))
           ) : (
             <p>No matching stars found.</p>
           )}
@@ -81,4 +110,5 @@ function StarSearch(props: StarSearchProps) {
     </div>
   );
 }
-export default StarSearch; 
+
+export default StarSearch;

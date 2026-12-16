@@ -6,23 +6,45 @@ import type { Dispatch, SetStateAction } from 'react';
 
 const API_URL = "http://localhost:3000/";
 
+// star data that's returned by mongoDB and elastic search
+export type StarFields = {
+    categories?: string | null;
+    gaia_id?: string | null;
+    id_2mass?: string | null;
+    simbad_name?: string | null;
+    simbad_xmatch?: string | null;
+    simbad_common?: string | null;
+    simbad_spt?: string | null;
+    g?: number | string | null;
+    m?: number | string | null;
+    b_r?: number | string | null;
+    xg?: number | string | null;
+    yg?: number | string | null;
+    zg?: number | string | null;
+    d?: number | string | null;
+};
 
-type StarAPIData = {
-     _id: ObjectId;
-    categories: string,
-    gaia_id: string,
-    id_2mass: string,
-    simbad_name: string,
-    simbad_xmatch: string,
-    simbad_common: string,
-    simbad_spt: string,
-    g: number,
-    m: number,
-    b_r: number,
-    xg: number,
-    yg: number,
-    zg: number,
-    d: number
+export type StarAPIData = StarFields & {
+    _id: string;
+};
+
+export type StarSearchResult = StarFields & {
+    mongoId: string;
+    elasticId: string;
+};
+
+type StarSearchResponse = {
+    query: string;
+    count: number;
+    results: StarSearchResult[];
+};
+ 
+export function getStarName(star: StarFields) {
+    return star.simbad_common ||
+        star.simbad_name ||
+        star.gaia_id ||
+        star.id_2mass ||
+        'Unnamed Star';
 }
 
 type User = {
@@ -98,6 +120,18 @@ export async function getInitialStarData() {
 // Add to the recent star list
 export async function getStarData(_id : ObjectId) {
     return await axios.get(API_URL + 'star/'+_id.toHexString(), { headers: authHeader() });
+}
+
+// search for the stars with elasticsearch
+export async function searchStars(query: string) {
+    const response = await axios.get<StarSearchResponse>(
+        API_URL + 'star/search',
+        {
+            params: { q: query }
+        }
+    );
+
+    return response.data.results;
 }
 
 export async function favoriteStar(_id : ObjectId) {

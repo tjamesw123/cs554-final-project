@@ -42,10 +42,13 @@ if (userCollection === undefined) {
 }
 
 /* Clear out Redis cache */
-const client = createClient();
+const client = createClient({
+	url: `redis://${process.env.REDIS_HOST}:${process.env.REDIS_PORT}`
+});
 await client.connect();
 await client.flushAll();
 await client.quit();
+console.log("Flushed redis.");
 
 await userCollection.drop();
 

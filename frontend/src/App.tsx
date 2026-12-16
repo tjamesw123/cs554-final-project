@@ -63,8 +63,7 @@ const levaTheme = {
   },
 };
 
-function App() { 
-  const [count, setCount] = useState(0); 
+function App() {
   const [enabledBloom, setEnabledBloom] = useState(true);
   const [enabledProfiler, setEnabledProfiler] = useState(true);
   // const { range } = useControls({ range: { value: 100, min: 0, max: 300, step: 10 } });

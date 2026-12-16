@@ -1,34 +1,32 @@
-import { useContext, useEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
+import { useContext, useEffect, useRef, useState, type RefObject } from 'react'
 import { Canvas, useFrame, type ThreeElements } from '@react-three/fiber'
 import { Stats, OrbitControls, Bvh, CameraControls, Grid, Instance, Instances, PositionMesh} from '@react-three/drei'
 // import { Grid, Center, AccumulativeShadows, RandomizedLight, Environment, useGLTF, CameraControls } from '@react-three/drei'
 import * as THREE from 'three'
 import {Star, StarRefsContext, StarRefsProvider, Stars} from './rendering.tsx'
 import StarSearch from './components/StarSearch'; 
-import StarSidebar from './components/StarSidebar'
-import type {StarInterface} from './components/StarSidebar'
-
+import StarSidebar from './components/StarSidebar' 
 import {Bloom, EffectComposer} from '@react-three/postprocessing'
 import { KernelSize, Resolution } from 'postprocessing'
-
 import { Leva, useControls } from 'leva'
-
 import './App.css'
-import { data, type StarData } from './store'
-
+import { type StarData } from './store'
 import { Perf } from 'r3f-perf'
 import { ObjectId } from 'bson'
-import { getCurrentUser, getInitialStarData, getUserHistory, logout } from './auth.tsx'
+import { getCurrentUser, getInitialStarData, getUserHistory, logout, type StarSearchResult } from './auth.tsx'
 import LoginModal from './components/modals/LoginModal.tsx'
 import SignUpModal from './components/modals/SignupModal.tsx'
 
 type StarRefsMap = Map<string, PositionMesh>;
 
-function selectAndGoToStar(star : StarData, starRefs : RefObject<StarRefsMap | null> | null, cameraControlsRef : RefObject<CameraControls | null>, setSelectedStar: Dispatch<SetStateAction<StarData | null>>) {
-  const mesh = starRefs?.current?.get(star._id.toHexString());
-  if (!mesh) return;
-  cameraControlsRef.current?.fitToBox(mesh, true);
-  setSelectedStar(star);
+// moves the camera to the selected star
+function goToStar(id: string, starRefs: RefObject<StarRefsMap | null> | null, cameraControlsRef: RefObject<CameraControls | null>) {
+  const mesh = starRefs?.current?.get(id);
+  if (!mesh || !cameraControlsRef.current) {
+    return false;
+  }
+  cameraControlsRef.current.fitToBox(mesh, true);
+  return true;
 }
 
 const levaTheme = {
@@ -74,9 +72,7 @@ function App() {
   const cameraControlsRef = useRef<CameraControls>(null);
 
   const starRefs = useContext(StarRefsContext);
-
-  const sunData : StarData = {"_id": new ObjectId(), "starColor": new THREE.Color( 1, 0.945, 0.918 ), "position": [0,0,0],  "scale": 1.};
-
+  const sunData : StarData = {"_id": new ObjectId(), "starColor": new THREE.Color(1, 0.945, 0.918), "position": [0,0,0], "scale": 1.};
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [showSignUpModal, setShowSignUpModal] = useState(false);
 
@@ -116,13 +112,51 @@ function App() {
     setShowSignUpModal(false);
   };
 
-  // Keep track of the star selected from the search results
-  const [selectedStar, setSelectedStar] = useState<StarData | null>(null);
+  // Keep track of the star selected from the search results 
+  const [selectedStarId, setSelectedStarId] = useState<string | null>(null);
+  const [navigationMessage, setNavigationMessage] = useState('');
+  // Handle a star selected directly from the map.
+  const handleMapStar = (star: StarData) => {
+    setSelectedStarId(star._id.toHexString());
+    setNavigationMessage('');
+  };
+
+  // handle the Sun separately since as it is no in the dataset
+  const handleSunSelect = () => {
+    setSelectedStarId('sun');
+    setNavigationMessage('');
+  };
+
+  // handle a star selected from elasticsearch search results 
+  const handleSearchStar = (star: StarSearchResult) => {
+    setSelectedStarId(star.mongoId);
+    const index = data?.findIndex(
+    item => item._id.toHexString() === star.mongoId
+    ) ?? -1;
+
+    const visible = index >= 0 && index < starsRendered;
+    const moved = visible && goToStar(
+      star.mongoId,
+      starRefs,
+      cameraControlsRef
+    );
+
+    setNavigationMessage(
+      moved
+        ? ''
+        : 'This star is not currently available on the rendered map. Its catalog information is still available.'
+    );
+  };
+
+  // Close the star information sidebar.
+    const handleCloseSidebar = () => {
+      setSelectedStarId(null);
+      setNavigationMessage('');
+    };
   return (
     <> 
     
     {/* Search through the available stars and update the selected star */}
-       
        <Canvas 
             gl={{ antialias: false }} 
             camera={{
@@ -155,16 +189,15 @@ function App() {
                   starColor={sunData.starColor}
                   position={sunData.position}
                   scale={sunData.scale}
-                  onSelectStar={setSelectedStar}
+                  onSelectStar={handleSunSelect}
                 />
               </Instances>
-              {data ? <Stars 
-                data={data} 
-                limit={starsRendered} 
-                cameraControlsRef={cameraControlsRef} 
-                onSelectStar={setSelectedStar} 
+              {data ? <Stars
+                data={data}
+                limit={starsRendered}
+                cameraControlsRef={cameraControlsRef}
+                onSelectStar={handleMapStar}
               /> : ""}
-              
             </Bvh>
             {/* data.length */}
             <CameraControls ref={cameraControlsRef} />
@@ -190,30 +223,23 @@ function App() {
             >
               Bloom is {enabledBloom ? "enabled" : "disabled"}
             </button>
-            <button
+                        <button
               type="button"
               className="counter"
-              onClick={() => {
-                selectAndGoToStar(sunData, starRefs, cameraControlsRef, setSelectedStar);
-              }
-            }>Go to sun!
+              onClick={() => {goToStar(sunData._id.toHexString(), starRefs, cameraControlsRef); handleSunSelect();}}
+            >Go to sun!
             </button>
             <button
               type="button"
               className="counter"
-              onClick={() => {
-                data ? selectAndGoToStar(data[0], starRefs, cameraControlsRef, setSelectedStar) : "";
-              }
-            }>Go to first id of first star that's not the sun!
+              onClick={() => {if (data?.length) {goToStar(data[0]._id.toHexString(), starRefs, cameraControlsRef); handleMapStar(data[0]);}}}
+            >Go to first id of first star that's not the sun!
             </button>
             <button
               type="button"
               className="counter"
-              onClick={async () => {
-                const userHistory = await getUserHistory();
-                console.log(userHistory.data);
-              }
-            }>Request user star history
+              onClick={() => {getUserHistory().then(response => console.log(response.data)).catch(error => console.error(error));}}
+            >Request user star history
             </button>
 
             {!loggedIn ? 
@@ -258,17 +284,16 @@ function App() {
             </div>
             {loading && <div>Loading stars...</div>}
             
-            {/* Display information about the selected star */}
+            {/* Display information about the selected star */} 
             <StarSidebar
-              star={selectedStar}
-              onClose={() => setSelectedStar(null)}
+              key={selectedStarId ?? 'none'}
+              starId={selectedStarId}
+              navigationMessage={navigationMessage}
+              onClose={handleCloseSidebar}
             />
-            {data ? <StarSearch
-              stars={data}
-              selectAndGoToStar={(star) => selectAndGoToStar(star, starRefs, cameraControlsRef, setSelectedStar)}
-              onSelectStar={setSelectedStar}
-            /> : ""}
-            
+            <StarSearch
+              onSelectStar={handleSearchStar} 
+            />
 
       </div>
       

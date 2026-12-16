@@ -1,8 +1,8 @@
 import { ObjectId } from 'mongodb';
 import {users, stars, favorites} from '../config/mongoCollections.ts';
-import * as helpers from './helpersData.ts';
-import * as userData from './userData.ts';
-import * as starData from './starData.ts'
+import * as helpers from './helpers.ts';
+import * as userData from './users.ts';
+import * as starData from './stars.ts'
 
 export type FavoriteData = {
     _id: ObjectId,

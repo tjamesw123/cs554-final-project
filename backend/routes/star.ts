@@ -1,10 +1,10 @@
 import {Router, text} from 'express';
 const router = Router();
 import { users } from "../config/mongoCollections.ts";
-import * as stars from '../data/starData.ts';
+import * as stars from '../data/stars.ts';
 import * as seed from '../data/seed.ts'
-import * as favorites from '../data/favoriteData.ts';
-import * as helpers from '../data/helpersData.ts';
+import * as favorites from '../data/favorites.ts';
+import * as helpers from '../data/helpers.ts';
 import express, { type Express, type Request, type Response } from 'express';
 
 import fs from 'node:fs';
@@ -59,17 +59,32 @@ router.route('/all').get(async (req, res) => {
   }
 });
 
+/* Testing route, gives stars with common names. */
+router.route('/common').get(async (req, res) => {
+  try {
+    let starList = await stars.getAllCommonStars();
+    console.log(starList);
+    return res.status(200).json({stars: starList});
+  } catch (err) {
+    let theError = String(err);
+    if (err instanceof Error) theError = err.message;
+    console.error(theError);
+    return res.status(500).json({"error": theError});
+  }
+});
+
+
 router.route('/:id').get(async (req, res) => {
   const id = req.params.id;
   let cleanId;
 
   /* check ID*/
   try {
-    cleanId = helpers.checkId(new ObjectId(id));
+    cleanId = helpers.checkId(id);
   } catch (err) {
+    console.log(err);
     let theError = String(err);
     if (err instanceof Error) theError = err.message;
-    console.error(theError);
     return res.status(400).json({"error": theError});
   }
 

@@ -1,7 +1,7 @@
 import {Router, text} from 'express';
 const router = Router();
 import { users } from "../config/mongoCollections.ts";
-import * as stars from '../data/starData.ts';
+import * as stars from '../data/stars.ts';
 import express, { type Express, type Request, type Response } from 'express';
 
 import fs from 'node:fs';

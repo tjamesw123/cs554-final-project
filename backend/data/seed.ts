@@ -5,7 +5,7 @@
 
 import {parse} from "csv-parse";
 import {ObjectId} from 'mongodb';
-import * as helpers from './helpersData.ts';
+import * as helpers from './helpers.ts';
 
 import { stars } from '../config/mongoCollections.ts';
 import fs from "node:fs";

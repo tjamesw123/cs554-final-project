@@ -5,8 +5,8 @@
 // 
 import {users, stars} from '../config/mongoCollections.ts';
 import {ObjectId} from 'mongodb';
-import * as userData from './userData.ts';
-import * as helpers from './helpersData.ts';
+import * as userData from './users.ts';
+import * as helpers from './helpers.ts';
 
 export type StarAPIData = {
     _id: ObjectId,

@@ -1,11 +1,11 @@
 import {Router, text} from 'express';
 const router = Router();
 import { users } from "../config/mongoCollections.ts";
-import * as stars from '../data/starData.ts';
+import * as stars from '../data/stars.ts';
 
 import fs from 'node:fs';
 import { verifyToken } from '../middleware.ts';
-import { createUser, loginUser } from '../data/userData.ts';
+import { createUser, loginUser } from '../data/users.ts';
 
 
 export type LoginUser = {
@@ -18,7 +18,7 @@ export type SignupUser = {
   "email": string,
   "password": string
 }
-import * as helpers from '../data/helpersData.ts';
+import * as helpers from '../data/helpers.ts';
 
 router.route('/signin').post(async (req, res) => {
   const loginInfo = req.body as LoginUser;

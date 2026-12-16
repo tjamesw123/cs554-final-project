@@ -57,3 +57,30 @@ export const verifyToken = (req: Request, res: Response, next: NextFunction) => 
                 next();
                 });
 };
+
+export const verifyOptional = (req: Request, res: Response, next: NextFunction) => {
+    const JWT_SECRET = process.env.JWT_SECRET;
+    if (!JWT_SECRET) {
+        res.status(500).json({ message: "JWT secret is not defined" });
+        return;
+    }
+
+    let token = req.headers["x-access-token"] as string;
+
+    if (!token) {
+        return next();
+    }
+
+    jwt.verify(token,
+        JWT_SECRET,
+        (err, decoded) => {
+        if (err) {
+            return next();
+        }
+        if (!decoded || typeof decoded == "string") {
+            return next();
+        }
+            res.locals.userId = decoded.id;
+            next();
+        });
+};

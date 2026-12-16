@@ -9,7 +9,7 @@ import * as userData from './users.ts';
 import * as helpers from './helpers.ts';
 
 export type StarAPIData = {
-     _id: ObjectId;
+    _id: ObjectId,
     categories: string,
     gaia_id: string,
     id_2mass: string,
@@ -31,9 +31,12 @@ export const getStarById = async (theId: ObjectId) : Promise<StarAPIData> => {
     const cleanId = helpers.checkId(theId);
 
     const starCollection = await stars();
-    const theStar = await starCollection?.findOne({_id: cleanId});
+    if (!starCollection) {
+        throw new Error(`Stars: collection unavailable.`);
+    }
+    const theStar = await starCollection.findOne({_id: cleanId});
     if (!theStar) {
-        throw new Error(`Stars: Star with id \"${theId}\"not found.`);
+        throw new Error(`Stars: Star with id \"${theId}\" not found.`);
     }
     
     return theStar as StarAPIData;
@@ -41,9 +44,21 @@ export const getStarById = async (theId: ObjectId) : Promise<StarAPIData> => {
 
 export const getAllStars = async () => {
     const starCollection = await stars();
-    const starList = starCollection?.find({}).toArray();
+    if (!starCollection) {
+        throw new Error(`Stars: collection unavailable.`);
+    }
+
+    let starList = await starCollection.find({}).toArray();
     if (!starList) {
         throw new Error(`Stars: getAllStars() failed.`);
     }
     return starList;
 };
+
+/* For testing, returns around 295 stars */
+export const getAllCommonStars = async () => {
+    let starList = await getAllStars();
+    starList = starList.filter((s) => s.simbad_common);
+    return starList;
+};
+

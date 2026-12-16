@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ObjectId } from 'bson';
-import { getStarData, getStarName, type StarAPIData } from '../auth.tsx';
+import { getStarData, getStarName, getCurrentUser, type StarAPIData } from '../auth.tsx';
 import './StarUI.css';
 interface StarSidebarProps {
   starId: string | null;
@@ -33,7 +33,11 @@ function StarSidebar({
 }: StarSidebarProps) {
 
   const [star, setStar] = useState<StarAPIData | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(''); 
+  const currentUser = getCurrentUser();
+  const isFavorited = currentUser?.savedStars?.some(
+    (id) => String(id) === starId
+  ) ?? false;
   // get the information for the star from mongo 
   useEffect(() => {
     if (!starId || starId === 'sun') return;
@@ -77,6 +81,19 @@ function StarSidebar({
           X
         </button>
       </div>
+      {currentUser && starId !== 'sun' && star && (
+        <button
+          type="button"
+          className={`star-favorite-button ${isFavorited ? 'favorited' : ''}`}
+          aria-pressed={isFavorited}
+          disabled
+        >
+          <span className="favorite-icon">
+            {isFavorited ? '★' : '☆'}
+          </span>
+          {isFavorited ? 'Remove from favorites' : 'Add to favorites'}
+        </button>
+      )}
 
       {navigationMessage && (
         <p className="star-sidebar-notice">

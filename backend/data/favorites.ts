@@ -39,15 +39,7 @@ export const getFavsByStarId = async (starId: ObjectId) => {
 export const getFavsByUserId = async (userId: ObjectId) => {
     const cleanId = helpers.checkId(userId);
 
-    const userCollection = await users();
-    if (!userCollection) {
-        throw new Error(`Favorites: User collection unavailable.`);
-    }
-
-    const theUser = await userCollection.findOne({_id: cleanId});
-    if (!theUser) {
-        throw new Error(`Favorites: User with id \"${cleanId}\"not found.`);
-    }
+    const theUser = await userData.getUserById(userId);
 
     const favesCollection = await favorites();
     if (!favesCollection) {
@@ -63,33 +55,11 @@ export const getFavsByUserId = async (userId: ObjectId) => {
 };
 
 export const favoriteStar = async (userId: ObjectId, starId: ObjectId) => {
-    // check if user and star exist
-    // check if favorite is already there
-    // add it. if not, remove it.
     const cleanUserId = helpers.checkId(userId);
     const cleanStarId = helpers.checkId(starId);
 
-    /* 
-     * These could just be replaced with the defined methods in starData
-     * and userData, but I fear the error checking will be nasty.
-     */
-    const userCollection = await users();
-    if (!userCollection) {
-        throw new Error(`Favorites: User collection unavailable.`);
-    }
-    const theUser = await userCollection.findOne({_id: cleanUserId});
-    if (!theUser) {
-        throw new Error(`Favorites: User with id \"${cleanUserId}\"not found.`);
-    }
-
-    const starCollection = await stars();
-    if (!starCollection) {
-        throw new Error(`Favorites: Star collection unavailable.`);
-    }
-    const theStar = await starCollection.findOne({_id: cleanStarId});
-    if (!theStar) {
-        throw new Error(`Favorites: Star with id \"${cleanStarId}\"not found.`);
-    }
+    const theUser = await userData.getUserById(userId);
+    const theStar = await starData.getStarById(starId);
 
     const favesCollection = await favorites();
     if (!favesCollection) {

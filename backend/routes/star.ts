@@ -1,6 +1,6 @@
 import {Router, text} from 'express';
 const router = Router();
-import { users } from "../config/mongoCollections.ts";
+import * as userData from '../data/users.ts';
 import * as stars from '../data/stars.ts';
 import * as seed from '../data/seed.ts'
 import * as favorites from '../data/favorites.ts';
@@ -8,7 +8,7 @@ import * as helpers from '../data/helpers.ts';
 import express, { type Express, type Request, type Response } from 'express';
 
 import fs from 'node:fs';
-import { verifyToken } from '../middleware.ts';
+import { verifyToken, verifyOptional } from '../middleware.ts';
 import { ObjectId } from 'mongodb';
 
 router.route('/').get(async (req, res) => {
@@ -74,13 +74,18 @@ router.route('/common').get(async (req, res) => {
 });
 
 
-router.route('/:id').get(async (req, res) => {
-  const id = req.params.id;
-  let cleanId;
+router.route('/:id').get(verifyOptional, async (req, res) => {
+  let userId = res.locals.userId;
+  let starId = req.params.id;
+  let cleanStarId;
+  let cleanUserId;
 
   /* check ID*/
   try {
-    cleanId = helpers.checkId(id);
+    cleanStarId = helpers.checkId(starId);
+    if (userId) {
+      cleanUserId = helpers.checkId(userId);
+    }
   } catch (err) {
     console.log(err);
     let theError = String(err);
@@ -91,12 +96,15 @@ router.route('/:id').get(async (req, res) => {
   /* Get star */
   try {
     /* Convert straight to ObjectId before anything else. */
-    let theStar = await stars.getStarById(cleanId);
+    let theStar = await stars.getStarById(cleanStarId);
+    if (cleanUserId) {
+      await userData.addRecentStar(cleanUserId, cleanStarId);
+    }
     return res.status(200).json(theStar);
   } catch (err) {
+    console.error(err)
     let theError = String(err);
     if (err instanceof Error) theError = err.message;
-    console.error(theError);
     return res.status(404).json({"error": theError});
   }
 });
@@ -106,7 +114,7 @@ router.route('/:id/favorite').get(async (req, res) => {
   let cleanId;
   /* Check id */
   try {
-    cleanId = helpers.checkId(new ObjectId(id));
+    cleanId = helpers.checkId(id);
   } catch (err) {
     let theError = String(err);
     if (err instanceof Error) theError = err.message;
@@ -128,36 +136,30 @@ router.route('/:id/favorite').get(async (req, res) => {
 
 
 router.route('/:id/favorite').post(verifyToken, async (req, res) => {
-  let starId = new ObjectId(req.params.id);
-  let userId = new ObjectId(res.locals.userId);
+  let starId = req.params.id;
+  let userId = res.locals.userId;
+  let cleanStarId;
+  let cleanUserId;
   try {
-    starId = helpers.checkId(starId);
-    userId = helpers.checkId(userId);
+    cleanStarId = helpers.checkId(starId);
+    cleanUserId = helpers.checkId(userId);
   } catch (err) {
+    console.error(err);
     let theError = String(err);
     if (err instanceof Error) theError = err.message;
-    console.error(theError);
     return res.status(400).json({"error": theError});
   }
 
   try {
-    let result = await favorites.favoriteStar(userId, starId);
+    let result = await favorites.favoriteStar(cleanUserId, cleanStarId);
     return res.status(200).json(result);
   } catch (err) {
+    console.error(err);
     let theError = String(err);
     if (err instanceof Error) theError = err.message;
     console.error(theError);
     return res.status(400).json({"error": theError});
   }
-  //code here for POST
-  return res.status(200).json({"message":"favorite star"});
-});
-
-router.route('/:id/unfavorite').post(verifyToken, async (req, res) => {
-
-  const id = req.params.id;
-
-  return res.status(200).json({"message":"unfavorite star"});
 });
 
 

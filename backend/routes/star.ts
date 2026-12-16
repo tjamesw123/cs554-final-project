@@ -74,6 +74,8 @@ router.route('/:id/favorite').post(verifyToken, async (req, res) => {
 
   const id = req.params.id;
 
+  
+
   //code here for POST
   return res.status(200).json({"message":"favorite star"});
 });

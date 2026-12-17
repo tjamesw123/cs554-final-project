@@ -13,3 +13,6 @@
     - Email: bob@gmail.com
     - Password: Finall1$
 - Or signup as your own user to be able to favorite stars and see your star history.
+
+
+- Note: if you want highlights to work for the code (not needed for application launching due to docker), run npm i in both the frontend and backend folders.

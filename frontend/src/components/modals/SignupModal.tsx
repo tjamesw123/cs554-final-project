@@ -1,7 +1,6 @@
-import React, {useState} from 'react';
+import {useState} from 'react';
 import '../../App.css';
 import ReactModal from 'react-modal';
-import { pass } from 'three/tsl';
 import * as helpers from '../../helpers';
 import { register } from '../../auth';
 import axios from 'axios';

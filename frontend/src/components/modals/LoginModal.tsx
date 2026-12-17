@@ -1,9 +1,8 @@
-import React, {useState, type Dispatch, type SetStateAction} from 'react';
+import {useState, type Dispatch, type SetStateAction} from 'react';
 import '../../App.css';
 import ReactModal from 'react-modal';
-import { pass } from 'three/tsl';
 import * as helpers from '../../helpers';
-import { login, register } from '../../auth';
+import { login } from '../../auth';
 import axios from 'axios';
 
 //For react-modal

@@ -1,6 +1,6 @@
-import { useEffect, useState, type ChangeEvent, type RefObject } from 'react';
-import { getStarName, getStarData, getUserFavorites, getCurrentUser, type StarSearchResult } from '../auth.tsx';
-import { Stats, OrbitControls, Bvh, CameraControls, Grid, Instance, Instances, PositionMesh} from '@react-three/drei'
+import { useState, type RefObject } from 'react';
+import { getCurrentUser } from '../auth.tsx';
+import { CameraControls, PositionMesh} from '@react-three/drei'
 
 import './StarUI.css';
 import type { ObjectId } from 'bson';
@@ -42,30 +42,30 @@ function Favorites({data, starRefs, cameraControlsRef, handleMapStar, loggedIn, 
   // const [favoriteLoading, setFavoriteLoading] = useState(true);
   return (
     <>
-      <div className='favorites'>
-      <h1>Favorites</h1>
-      {starFavorites ? starFavorites.map(
-        (sNameAndId) => {return (
-          <button
-            type="button"
-            className="counter"
-            onClick={() => {
-                if (data?.length) {
-                  goToStar(
-                    sNameAndId._id.toHexString(),
-                    starRefs,
-                    cameraControlsRef
-                  );
-                  handleMapStar(data.find((d) => d._id.equals(sNameAndId._id)) ?? data[0]);
+      <details className='favorites'>
+        <summary>Favorites</summary>
+        <div className='star-search-results favesList'>
+        {starFavorites ? starFavorites.map(
+          (sNameAndId) => {return (
+            <div className='star-search-result'
+              onClick={() => {
+                  if (data?.length) {
+                    goToStar(
+                      sNameAndId._id.toHexString(),
+                      starRefs,
+                      cameraControlsRef
+                    );
+                    handleMapStar(data.find((d) => d._id.equals(sNameAndId._id)) ?? data[0]);
+                  }
                 }
               }
-            }
-          >
-            {sNameAndId.name}
-          </button>
-        );}
-      ) : "Likes information is unavailable."}
-      </div>
+            >
+              {sNameAndId.name}
+            </div>
+          );}
+        ) : "Likes information is unavailable."}
+        </div>
+      </details>
     </>)
   // if (!favoriteLoading) {
   //   return (

@@ -1,5 +1,5 @@
 import { ObjectId } from 'mongodb';
-import {users, stars, favorites} from '../config/mongoCollections.ts';
+import {stars, favorites} from '../config/mongoCollections.ts';
 import * as helpers from './helpers.ts';
 import * as userData from './users.ts';
 import * as starData from './stars.ts'
@@ -52,6 +52,7 @@ export const getFavsByUserId = async (userId: ObjectId) => {
         return [];
     }
     /* if empty, returns empty list by default. */
+    console.log(favesList);
     return favesList;
 };
 
@@ -103,6 +104,6 @@ export const favoriteStar = async (userId: ObjectId, starId: ObjectId) => {
         theStar.id_2mass ||
         'Unnamed Star'
     }
-    
+
     return returnedFavorite as returnedFavoriteData;
 };

@@ -1,9 +1,9 @@
 import { useContext, useEffect, useRef, useState, type RefObject } from 'react'
-import { Canvas, useFrame, type ThreeElements } from '@react-three/fiber'
-import { Stats, OrbitControls, Bvh, CameraControls, Grid, Instance, Instances, PositionMesh} from '@react-three/drei'
+import { Canvas } from '@react-three/fiber'
+import { Bvh, CameraControls, Instances, PositionMesh} from '@react-three/drei'
 // import { Grid, Center, AccumulativeShadows, RandomizedLight, Environment, useGLTF, CameraControls } from '@react-three/drei'
 import * as THREE from 'three'
-import {Star, StarRefsContext, StarRefsProvider, Stars} from './rendering.tsx'
+import {Star, StarRefsContext, Stars} from './rendering.tsx'
 import StarSearch from './components/StarSearch'; 
 import Favorites, { type nameAndId } from './components/Favorites';
 import StarSidebar from './components/StarSidebar' 

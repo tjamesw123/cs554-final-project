@@ -61,18 +61,6 @@ export function getStarName(star: StarFields) {
         'Unnamed Star';
 }
 
-
-// {
-//         _id: theUser._id.toHexString(),
-//         username: theUser.username,
-//         email: theUser.email,
-//         recentStars: theUser.recentStars,
-//         savedStars: theUser.savedStars,
-//         accessToken: token
-//     }
-
-
-
 export async function login(user : LoginUser) {
     const response = await axios.post(API_URL + "user/signin", user);
     console.log(response);

@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import { ObjectId } from 'bson';
 import { getStarData, getStarName, getCurrentUser, favoriteStar, getUserFavorites, type StarAPIData, getFavoriteCountStar } from '../auth.tsx';
 import './StarUI.css';
+import type { nameAndId } from './Favorites.tsx';
 interface StarSidebarProps {
   starId: string | null;
   navigationMessage?: string;
   onClose: () => void;
+  starFavorites : nameAndId[];
+  updateStarFavorites: Dispatch<SetStateAction<nameAndId[]>>;
 }
 
 // some numerical fields are stored as strings in MongoDB (should be passed as strings)
@@ -29,7 +32,9 @@ const displayNumber = (
 function StarSidebar({
   starId,
   navigationMessage,
-  onClose
+  onClose,
+  updateStarFavorites,
+  starFavorites
 }: StarSidebarProps) {
 
   const [star, setStar] = useState<StarAPIData | null>(null);
@@ -41,6 +46,7 @@ function StarSidebar({
   const [favoriteLoading, setFavoriteLoading] = useState(true);
   const [favoriteUpdating, setFavoriteUpdating] = useState(false);
   const [favoriteError, setFavoriteError] = useState('');
+
   // get the information for the star from mongo 
   useEffect(() => {
     if (!starId || starId === 'sun') return;
@@ -140,8 +146,10 @@ function StarSidebar({
       // returns the starId if added to favorites
       if (response.data.deleted === true) {
         setIsFavorited(false);
+        updateStarFavorites(starFavorites.filter((favorite) => favorite._id.toHexString() != starId));
       } else if (String(response.data.starId) === starId) {
         setIsFavorited(true);
+        updateStarFavorites([{_id: new ObjectId(starId), name: ""}, ...starFavorites]);
       } else {
         throw new Error('Unexpected favorite response.');
       }

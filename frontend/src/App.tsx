@@ -5,7 +5,7 @@ import { Stats, OrbitControls, Bvh, CameraControls, Grid, Instance, Instances, P
 import * as THREE from 'three'
 import {Star, StarRefsContext, StarRefsProvider, Stars} from './rendering.tsx'
 import StarSearch from './components/StarSearch'; 
-import Favorites from './components/Favorites';
+import Favorites, { type nameAndId } from './components/Favorites';
 import StarSidebar from './components/StarSidebar' 
 import {Bloom, EffectComposer} from '@react-three/postprocessing'
 import { KernelSize, Resolution } from 'postprocessing'
@@ -14,7 +14,7 @@ import './App.css'
 import { type StarData } from './store'
 import { Perf } from 'r3f-perf'
 import { ObjectId } from 'bson'
-import { getCurrentUser, getInitialStarData, getUserHistory, logout, type StarSearchResult } from './auth.tsx'
+import { getCurrentFavorites, getCurrentUser, getInitialStarData, getUserHistory, logout, type StarSearchResult } from './auth.tsx'
 import LoginModal from './components/modals/LoginModal.tsx'
 import SignUpModal from './components/modals/SignupModal.tsx'
 
@@ -78,6 +78,27 @@ function App() {
   const [showSignUpModal, setShowSignUpModal] = useState(false);
 
   const [loggedIn, setLoggedIn] = useState<boolean>(getCurrentUser() ? true : false);
+  const [starFavorites, updateStarFavorites] = useState<nameAndId[]>([]);
+
+  const [starFavoritesLoading, setStarFavoritesLoading] = useState<boolean>(true);
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setStarFavoritesLoading(true);
+
+        const initialData = await getCurrentFavorites();
+
+        updateStarFavorites(initialData);
+      } catch (error) {
+        console.error("Error fetching star favorites:", error);
+      } finally {
+        setStarFavoritesLoading(false);
+      }
+    };
+    if (getCurrentUser() != null) {
+      fetchData();
+    }
+  }, [loggedIn])
 
   const [data, setData] = useState<StarData[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -291,10 +312,20 @@ function App() {
               starId={selectedStarId}
               navigationMessage={navigationMessage}
               onClose={handleCloseSidebar}
+              updateStarFavorites={updateStarFavorites}
+              starFavorites={starFavorites}
             />
-            <Favorites>
-
-            </Favorites>
+            {data && starRefs && !starFavoritesLoading ? 
+            <Favorites
+              data={data}
+              starRefs={starRefs}
+              cameraControlsRef={cameraControlsRef}
+              handleMapStar={handleMapStar}
+              loggedIn={loggedIn}
+              starFavorites={starFavorites}
+            />
+            : ""}
+            
             <StarSearch
               onSelectStar={handleSearchStar} 
             />

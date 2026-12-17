@@ -5,6 +5,7 @@ import type { SignupUser } from './components/modals/SignupModal';
 import type { LoginUser } from './components/modals/LoginModal';
 import type { Dispatch, SetStateAction } from 'react';
 import { codeNotFound, starColorsMap, starDistanceScale, type StarData } from './store';
+import type { FavoriteData, nameAndId } from './components/Favorites';
 
 const API_URL = "http://localhost:3000/";
 
@@ -99,6 +100,38 @@ export function getCurrentUser() : User | null {
     }
     return JSON.parse(user);
 }
+
+
+// Initializer
+export async function getCurrentFavorites() : Promise<nameAndId[]> {
+    
+    const favorites = (await getUserFavorites()).data.favorites;
+
+    const resolvedFavorites = await Promise.all(
+        favorites.map(async (s: FavoriteData) => {
+        console.log(s.starId);
+        if (s.starId instanceof ObjectId) {
+            const star = (await getStarData(s.starId)).data.star;
+
+            return {
+                name: getStarName(star),
+                _id: s.starId
+            };
+        } else {
+            const star = (await getStarData(new ObjectId(s.starId))).data.star;
+
+            return {
+                name: getStarName(star),
+                _id: new ObjectId(s.starId)
+            };
+        }
+        
+        })
+    );
+    console.log("Done getting current favorites");
+    return resolvedFavorites;
+}
+
 
 export function authHeader() {
     // const userStr = localStorage.getItem('user');

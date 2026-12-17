@@ -87,3 +87,17 @@ input:focus {
   /* gap: 8px; */
   margin-left: auto;
 }
+
+.favorites {
+  padding: 1px;
+  background-color: #1a2233;
+  border: 1px solid #465572;
+  border-radius: 6px;
+  color: white;
+  height: fit-content;
+  width: fit-content;
+}
+
+.favorites > h1 {
+  font-size: 18px;
+}

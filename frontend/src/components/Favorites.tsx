@@ -23,59 +23,83 @@ type StarRefsMap = Map<string, PositionMesh>;
 
 interface FavoritesProps {
   data: StarData[],
-  starRefs: RefObject<StarRefsMap | null> ,
-  cameraControlsRef: RefObject<CameraControls | null>
-  handleMapStar: (star: StarData) => void 
+  starRefs: RefObject<StarRefsMap | null>,
+  cameraControlsRef: RefObject<CameraControls | null>,
+  handleMapStar: (star: StarData) => void,
+  loggedIn: boolean,
+  starFavorites: nameAndId[]
 }
-
-function Favorites({data, starRefs, cameraControlsRef, handleMapStar}: FavoritesProps) {
-
+// , favoriteLoading
+function Favorites({data, starRefs, cameraControlsRef, handleMapStar, loggedIn, starFavorites}: FavoritesProps) {
   // search Elasticsearch when the user is no longer typeing
   
   // get the favorites of the user,
   // for each star id, grab the star and DO NOT grab the description data
   const currentUser = getCurrentUser();
   const accessToken = currentUser?.accessToken;
-  const [starList, updateStarList] = useState<nameAndId[]>([]);
+  // const [starFavorites, updateStarFavorites] = useState<nameAndId[]>([]);
   const [error, setError] = useState(''); 
-
-  useEffect(() => {
-    async function fetchFavorites() {
-      try {
-        updateStarList((await getUserFavorites()).data.favorites.map(
-          async (s : FavoriteData) => {
-            return {
-              name: getStarName((await getStarData(s.starId)).data.star),
-              _id: s.starId
-            };
-          }
-        ));
-      } catch (err) {
-        setError('Favorites information is unavailable.');
-      }
-    }
-    fetchFavorites();
-  });
-
+  // const [favoriteLoading, setFavoriteLoading] = useState(true);
   return (
     <>
-      {starList ? starList.map(
+      <div className='favorites'>
+      <h1>Favorites</h1>
+      {starFavorites ? starFavorites.map(
         (sNameAndId) => {return (
           <button
             type="button"
             className="counter"
-            onClick={() => {if (data?.length) {goToStar(
-              sNameAndId._id.toHexString(),
-              starRefs,
-              cameraControlsRef);
-              handleMapStar(data[0]);}}}
+            onClick={() => {
+                if (data?.length) {
+                  goToStar(
+                    sNameAndId._id.toHexString(),
+                    starRefs,
+                    cameraControlsRef
+                  );
+                  handleMapStar(data.find((d) => d._id.equals(sNameAndId._id)) ?? data[0]);
+                }
+              }
+            }
           >
-            
+            {sNameAndId.name}
           </button>
         );}
       ) : "Likes information is unavailable."}
-    </>
-  )
+      </div>
+    </>)
+  // if (!favoriteLoading) {
+  //   return (
+  //   <>
+  //     <div className='favorites'>
+  //     <h1>Favorites</h1>
+  //     {starFavorites ? starFavorites.map(
+  //       (sNameAndId) => {return (
+  //         <button
+  //           type="button"
+  //           className="counter"
+  //           onClick={() => {
+  //               if (data?.length) {
+  //                 goToStar(
+  //                   sNameAndId._id.toHexString(),
+  //                   starRefs,
+  //                   cameraControlsRef
+  //                 );
+  //                 handleMapStar(data.find((d) => d._id.equals(sNameAndId._id)) ?? data[0]);
+  //               }
+  //             }
+  //           }
+  //         >
+            
+  //         </button>
+  //       );}
+  //     ) : "Likes information is unavailable."}
+  //     </div>
+  //   </>
+  // )
+  // } else {
+  //   return ("");
+  // }
+  
 }
 
 export default Favorites;

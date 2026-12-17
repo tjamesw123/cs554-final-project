@@ -117,7 +117,6 @@ export const checkForCache = async (req: Request, res: Response, next: NextFunct
                 'key': key
             }
             thisObject.cache = cache;
-            console.log("hit em baby!");
             return res.status(200).json({"star": thisObject});
         } catch (err) {
             console.error(err);

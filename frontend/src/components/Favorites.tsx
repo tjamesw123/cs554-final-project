@@ -1,4 +1,4 @@
-import { useState, type RefObject } from 'react';
+import { type RefObject } from 'react';
 import { CameraControls, PositionMesh} from '@react-three/drei'
 
 import './StarUI.css';
@@ -52,10 +52,42 @@ function Favorites({data, starRefs, cameraControlsRef, handleMapStar, starFavori
               {sNameAndId.name}
             </div>
           );}
-        ) : "Favorites information is unavailable."}
+        ) : "Likes information is unavailable."}
         </div>
       </details>
     </>)
+  // if (!favoriteLoading) {
+  //   return (
+  //   <>
+  //     <div className='favorites'>
+  //     <h1>Favorites</h1>
+  //     {starFavorites ? starFavorites.map(
+  //       (sNameAndId) => {return (
+  //         <button
+  //           type="button"
+  //           className="counter"
+  //           onClick={() => {
+  //               if (data?.length) {
+  //                 goToStar(
+  //                   sNameAndId._id.toHexString(),
+  //                   starRefs,
+  //                   cameraControlsRef
+  //                 );
+  //                 handleMapStar(data.find((d) => d._id.equals(sNameAndId._id)) ?? data[0]);
+  //               }
+  //             }
+  //           }
+  //         >
+            
+  //         </button>
+  //       );}
+  //     ) : "Likes information is unavailable."}
+  //     </div>
+  //   </>
+  // )
+  // } else {
+  //   return ("");
+  // }
   
 }
 

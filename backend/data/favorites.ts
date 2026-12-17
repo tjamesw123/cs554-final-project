@@ -52,7 +52,6 @@ export const getFavsByUserId = async (userId: ObjectId) => {
         return [];
     }
     /* if empty, returns empty list by default. */
-    console.log(favesList);
     return favesList;
 };
 

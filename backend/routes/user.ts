@@ -127,7 +127,6 @@ router.route('/history').get(verifyToken, async (req, res) => {
     console.error(theError);
     return res.status(404).json({"error": theError});
   }
-  return res.status(200).json({"message":"history for logged in user"});
 });
 
 export default router;

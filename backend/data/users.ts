@@ -157,7 +157,6 @@ export const addRecentStar = async (userId: ObjectId, starId: ObjectId) => {
     }
 
     let tempList = theUser.recentStars;
-    console.log(tempList);
     if (tempList.length !== 0 && tempList[tempList.length - 1].equals(cleanStarId)) {
         return theUser;
     }

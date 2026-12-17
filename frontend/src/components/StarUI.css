@@ -5,14 +5,14 @@
   max-width: calc(100vw - 24px);
   z-index: 10;
   color: white;
-  margin: 12px;
+  margin: 8px;
   filter: drop-shadow(var(--shadow));
 }
 
 /* Search input */
 .backgroundDiv {
   background-color: #1a2233;
-  border-radius: 5px;
+  border-radius: 6px;
   width: fit-content;
   
   padding: 5px 5px;
@@ -20,7 +20,7 @@
 
 .favorites {
   min-width: 128px;
-  margin: 12px;
+  margin: 8px;
   box-shadow: var(--shadow);
 }
 
@@ -148,7 +148,7 @@
 .star-sidebar-notice {
   padding: 10px;
   background: #24354c;
-  border-radius: 5px;
+  border-radius: 6px;
   font-size: 13px;
 }
 
@@ -162,7 +162,7 @@
 .star-sidebar-coordinates div {
   background-color: #1a2233;
   border: 1px solid #465572;
-  border-radius: 5px;
+  border-radius: 6px;
   padding: 8px 4px;
   text-align: center;
   font-size: 13px;

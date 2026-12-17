@@ -1,6 +1,5 @@
-import { useEffect, useState, type ChangeEvent, type RefObject } from 'react';
-import { getStarName, getStarData, getUserFavorites, getCurrentUser, type StarSearchResult } from '../auth.tsx';
-import { Stats, OrbitControls, Bvh, CameraControls, Grid, Instance, Instances, PositionMesh} from '@react-three/drei'
+import { type RefObject } from 'react';
+import { CameraControls, PositionMesh} from '@react-three/drei'
 
 import './StarUI.css';
 import type { ObjectId } from 'bson';
@@ -19,8 +18,6 @@ export type nameAndId = {
   _id: ObjectId
 }
 
-
-
 type StarRefsMap = Map<string, PositionMesh>;
 
 interface HistoryProps {
@@ -32,37 +29,33 @@ interface HistoryProps {
   starHistory: nameAndId[]
 }
 
-function StarHistory({data, starRefs, cameraControlsRef, handleMapStar, loggedIn, starHistory}: HistoryProps) {
-  const currentUser = getCurrentUser();
-  const accessToken = currentUser?.accessToken;
-  const [error, setError] = useState('');
-
+function StarHistory({data, starRefs, cameraControlsRef, handleMapStar, starHistory}: HistoryProps) {
   return (
     <>
-      <div className='favorites'>
-      <h1>History</h1>
-      {starHistory ? starHistory.map(
-        (sNameAndId) => {return (
-          <button
-            type="button"
-            className="counter"
-            onClick={() => {
-                if (data?.length) {
-                  goToStar(
-                    sNameAndId._id.toHexString(),
-                    starRefs,
-                    cameraControlsRef
-                  );
-                  handleMapStar(data.find((d) => d._id.equals(sNameAndId._id)) ?? data[0]);
+      <details className='favorites'>
+        <summary>History</summary>
+        <div className='star-search-results favesList'>
+        {starHistory ? starHistory.toReversed().map(
+          (sNameAndId) => {return (
+            <div className='star-search-result'
+              onClick={() => {
+                  if (data?.length) {
+                    goToStar(
+                      sNameAndId._id.toHexString(),
+                      starRefs,
+                      cameraControlsRef
+                    );
+                    handleMapStar(data.find((d) => d._id.equals(sNameAndId._id)) ?? data[0]);
+                  }
                 }
               }
-            }
-          >
-            {sNameAndId.name}
-          </button>
-        );}
-      ) : "History information is unavailable."}
-      </div>
+            >
+              {sNameAndId.name}
+            </div>
+          );}
+        ) : "History information is unavailable."}
+        </div>
+      </details>
     </>)
 }
 

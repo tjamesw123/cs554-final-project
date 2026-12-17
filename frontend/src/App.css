@@ -13,10 +13,20 @@
   }
 }
 
+.counter {
+  padding: 12px;
+  margin: 8px;
+}
+
 /* 50px */
 .bar {
   margin: 12px;
   width: 25%;
+}
+
+.stars-count {
+  margin: 4px;
+  min-width: 100%;
 }
 
 .ui_layer {
@@ -34,7 +44,7 @@
 button {
   font-size: 16px;
   padding: 5px 10px;
-  border-radius: 5px;
+  border-radius: 6px;
   color: var(--accent);
   background: var(--accent-bg);
   border: 2px solid transparent;
@@ -72,8 +82,9 @@ input:focus {
   width: 100%;
 }
 .textdisplay {
+  margin: 8px;
   box-sizing: border-box;
-  padding: 1px;
+  padding: 12px;
   background-color: #1a2233;
   border: 1px solid #465572;
   border-radius: 6px;

@@ -12,7 +12,6 @@ import { KernelSize, Resolution } from 'postprocessing'
 import { Leva, useControls } from 'leva'
 import './App.css'
 import { type StarData } from './store'
-import { Perf } from 'r3f-perf'
 import { ObjectId } from 'bson'
 import { getCurrentFavorites, getCurrentHistory, getCurrentUser, getInitialStarData, getUserHistory, logout, type StarSearchResult } from './auth.tsx'
 import LoginModal from './components/modals/LoginModal.tsx'
@@ -62,12 +61,11 @@ const levaTheme = {
     md: '8px',
     rowGap: '7px',
     colGap: '7px',
-  },
+  }
 };
 
 function App() {
   const [enabledBloom, setEnabledBloom] = useState(true);
-  const [enabledProfiler, setEnabledProfiler] = useState(true);
 
   const { starsRendered } = useControls({ starsRendered: {  label: 'Stars', value: 10000, min: 0, max: 10000, step: 10 } });
 
@@ -247,21 +245,11 @@ useEffect(() => {
               /> : ""}
             </Bvh>
             <CameraControls ref={cameraControlsRef} />
-            <axesHelper args={[5]} />
-            {enabledProfiler ? <Perf position={'bottom-right'}/> : ""}
-            
+            <axesHelper args={[5]} />            
       </Canvas>
       
       <div className="ui_layer">
             <div className='inlineflex'>
-            <button
-              type="button"
-              className="counter"
-              onClick={() => setEnabledProfiler(!enabledProfiler)}
-            >
-              Profiler is {enabledProfiler ? "enabled" : "disabled"}
-            </button>
-
             <button
               type="button"
               className="counter"
@@ -275,23 +263,11 @@ useEffect(() => {
               onClick={() => {goToStar(sunData._id.toHexString(), starRefs, cameraControlsRef); handleSunSelect();}}
             >Go to sun!
             </button>
-            <button
-              type="button"
-              className="counter"
-              onClick={() => {if (data?.length) {goToStar(data[0]._id.toHexString(), starRefs, cameraControlsRef); handleMapStar(data[0]);}}}
-            >Go to first id of first star that's not the sun!
-            </button>
-            <button
-              type="button"
-              className="counter"
-              onClick={() => {getUserHistory().then(response => console.log(response.data)).catch(error => console.error(error));}}
-            >Request user star history
-            </button>
 
             {!loggedIn ? 
             <div className='rightAlign'>
             <button
-              className='button'
+              className='counter'
               onClick={() => {
                 handleOpenLoginModal();
               }}
@@ -299,7 +275,7 @@ useEffect(() => {
               Login
             </button>
             <button
-              className='button'
+              className='counter'
               onClick={() => {
                 handleOpenSignUpModal();
               }}
@@ -311,9 +287,9 @@ useEffect(() => {
 
             {loggedIn ? 
             <div className='rightAlign'>
-            <div className='textdisplay'>{getCurrentUser()?.username}</div>
+            <div className='textdisplay'>Username: {getCurrentUser()?.username}</div>
             <button
-              className='button'
+              className='counter'
               onClick={() => {
                 logout(setLoggedIn);
               }}

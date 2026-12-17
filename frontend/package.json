@@ -19,7 +19,6 @@
     "leva": "^0.10.1",
     "nice-color-palettes": "^4.0.0",
     "oxlint-tsgolint": "^7.0.2004",
-    "r3f-perf": "^7.2.3",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-modal": "^3.16.3",

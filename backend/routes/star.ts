@@ -18,7 +18,6 @@ router.route('/').get(async (req, res) => {
   //code here for GET
   try {
     const data = fs.readFileSync(process.env.ELASTIC_API_KEY_FILE ? process.env.ELASTIC_API_KEY_FILE : "", 'utf8');
-    console.log(data);
     return res.status(200).json({"message":"hey! "+data.substring(0, data.length-2)});
   } catch (err) {
     let theError = String(err);
@@ -41,18 +40,8 @@ router.route('/seed').get(async (req, res) => {
 });
 
 router.route('/all').get(async (req, res) => {
-  //code here for GET
-  // try {
-  //   const data = fs.readFileSync(process.env.ELASTIC_API_KEY_FILE ? process.env.ELASTIC_API_KEY_FILE : "", 'utf8');
-  //   console.log(data);
-  //   return res.status(200).json({"message":"hey! "+data.substring(0, data.length-2)});
-  // } catch (err) {
-  //   console.error(err);
-  //   return res.status(200).json({"message":"No api key!"});
-  // }
   try {
     let starList = await stars.getAllStars();
-    // console.log(starList);
     return res.status(200).json({stars: starList});
   } catch (err) {
     let theError = String(err);
@@ -66,7 +55,6 @@ router.route('/all').get(async (req, res) => {
 router.route('/common').get(async (req, res) => {
   try {
     let starList = await stars.getAllCommonStars();
-    console.log(starList);
     return res.status(200).json({stars: starList});
   } catch (err) {
     let theError = String(err);
@@ -138,7 +126,6 @@ router.route('/:id').get([verifyOptional, checkForCache], async (req: Request, r
     if (request.data.data.count === 0 || request.data["error"]) {
       theStar.description = null;
     } else {
-      console.log(request.data.data.results)
       let theSummary = request.data.data.results[0].summary;
       theSummary = helpers.checkString(theSummary);
       theStar.description = theSummary;

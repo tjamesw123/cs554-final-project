@@ -38,14 +38,10 @@ router.route('/signin').post(async (req, res) => {
     }
     return res.status(400).json({"error" : "Signin request failed"});
   }
-  
-  console.log("Signed in user!");
   return res.status(200).json(returnedUser);
 });
 
 router.route('/signup').post(async (req, res) => {
-  console.log("user signing up");
-  console.log(req.body);
   const signupInfo = req.body as SignupUser;
   try {
     signupInfo.username = helpers.checkUsername(signupInfo.username);
@@ -75,8 +71,6 @@ router.route('/signup').post(async (req, res) => {
     console.log({"error" : "Signup request failed"});
     return res.status(400).json({"error" : "Signup request failed"});
   }
-  
-  console.log("Signed up user!");
   return res.status(200).json(returnedUser);
 });
 

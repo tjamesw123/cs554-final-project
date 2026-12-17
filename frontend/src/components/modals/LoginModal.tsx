@@ -2,7 +2,7 @@ import {useState, type Dispatch, type SetStateAction} from 'react';
 import '../../App.css';
 import ReactModal from 'react-modal';
 import * as helpers from '../../helpers';
-import { login } from '../../auth';
+import { login } from '../../data';
 import axios from 'axios';
 
 //For react-modal

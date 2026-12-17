@@ -2,7 +2,7 @@ import {useState} from 'react';
 import '../../App.css';
 import ReactModal from 'react-modal';
 import * as helpers from '../../helpers';
-import { register } from '../../auth';
+import { register } from '../../data';
 import axios from 'axios';
 
 //For react-modal

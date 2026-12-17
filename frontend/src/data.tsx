@@ -151,16 +151,9 @@ export async function getCurrentHistory() : Promise<nameAndId[]> {
 
 
 export function authHeader() {
-    // const userStr = localStorage.getItem('user');
-    // if (!userStr) {
-    //     return {};
-    // }
-    // const user = JSON.parse(userStr);
-
     const user = getCurrentUser();
 
     if (user && user.accessToken) {
-        // return { Authorization: 'Bearer ' + user.accessToken };
         return { 'x-access-token': user.accessToken };
     } else {
         return {};

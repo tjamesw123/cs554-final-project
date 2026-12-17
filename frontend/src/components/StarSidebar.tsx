@@ -1,6 +1,6 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import { ObjectId } from 'bson';
-import { getStarData, getStarName, getCurrentUser, favoriteStar, getUserFavorites, type StarAPIData, getFavoriteCountStar } from '../auth.tsx';
+import { getStarData, getStarName, getCurrentUser, favoriteStar, getUserFavorites, type StarAPIData, getFavoriteCountStar } from '../data.tsx';
 import './StarUI.css';
 import type { nameAndId } from './Favorites.tsx';
 interface StarSidebarProps {
@@ -68,13 +68,15 @@ function StarSidebar({
         const star : StarAPIData = response.data.star;
         if (active) {
           setStar(star);
-          if (starHistory && starHistory.length !== 0) {
-            if (!starHistory[starHistory.length-1]._id.equals(new ObjectId(starId)) ) {
+          if (starHistory) {
+            if (starHistory.length !== 0 && !starHistory[starHistory.length-1]._id.equals(new ObjectId(starId)) ) {
               if (starHistory.length >= 25) {
                 updateStarHistory([...starHistory.splice(1), {_id: new ObjectId(starId), name: getStarName(star)}]);
               } else {
                 updateStarHistory([...starHistory, {_id: new ObjectId(starId), name: getStarName(star)}]);
               }
+            } else {
+              updateStarHistory([...starHistory, {_id: new ObjectId(starId), name: getStarName(star)}]);
             }
           }
           setError('');

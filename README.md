@@ -8,7 +8,7 @@
 
 - Ensure .env is present in root folder.
 - Run "docker compose up --build" to launch.
-- Run "docker compose exec backend npm run seed" to seed all initial star database into mongodb, index the stars into elasticsearch, setup a default user into the user collection in mongodb, get rid of all user favorites, and flush redis.
+- Wait for the frontend and backend docker containers to start, and then run "docker compose exec backend npm run seed" to seed all initial star database into mongodb, index the stars into elasticsearch, setup a default user into the user collection in mongodb, get rid of all user favorites, and flush redis.
 - Login as bob123 using:
     - Email: bob@gmail.com
     - Password: Finall1$

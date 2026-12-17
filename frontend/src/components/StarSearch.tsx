@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
-import { getStarName, searchStars, type StarSearchResult } from '../auth.tsx';
+import { getStarName, searchStars, type StarSearchResult } from '../data.tsx';
 import './StarUI.css';
 
 interface StarSearchProps {

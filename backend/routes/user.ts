@@ -1,8 +1,6 @@
-import {Router, text} from 'express';
+import {Router} from 'express';
 const router = Router();
-import * as stars from '../data/stars.ts';
 
-import fs from 'node:fs';
 import { verifyToken } from '../middleware.ts';
 import { createUser, loginUser, getUserById } from '../data/users.ts';
 import * as favorites from '../data/favorites.ts';

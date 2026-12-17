@@ -3,9 +3,6 @@ import {ObjectId} from 'mongodb';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import * as helpers from './helpers.ts';
-import * as starData from './stars.ts';
-import { type Request, type Response, type NextFunction } from 'express';
-import { type StarAPIData } from './stars.ts';
 
 const SALT_ROUNDS = 12;
 

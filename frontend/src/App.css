@@ -15,6 +15,7 @@
 
 /* 50px */
 .bar {
+  margin: 12px;
   width: 25%;
 }
 
@@ -89,7 +90,7 @@ input:focus {
 }
 
 .favorites {
-  padding: 1px;
+  padding: 12px;
   background-color: #1a2233;
   border: 1px solid #465572;
   border-radius: 6px;

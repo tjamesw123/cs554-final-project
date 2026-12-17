@@ -1,9 +1,8 @@
-import React, {useState, type Dispatch, type SetStateAction} from 'react';
+import {useState, type Dispatch, type SetStateAction} from 'react';
 import '../../App.css';
 import ReactModal from 'react-modal';
-import { pass } from 'three/tsl';
 import * as helpers from '../../helpers';
-import { login, register } from '../../auth';
+import { login } from '../../auth';
 import axios from 'axios';
 
 //For react-modal
@@ -77,7 +76,7 @@ function LoginModal({isOpen, handleClose, setLoggedIn} : LoginModalProps) {
               console.log(tempLoginUser);
 
               try {
-                  const response = await login(tempLoginUser);
+                  await login(tempLoginUser);
                   setShowLoginModal(false);
                   setLoggedIn(true);
                   handleClose();

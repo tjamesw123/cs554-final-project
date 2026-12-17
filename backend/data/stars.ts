@@ -3,9 +3,8 @@
 // for each object map their coords, 
 // insert chunk into database
 // 
-import {users, stars} from '../config/mongoCollections.ts';
+import {stars} from '../config/mongoCollections.ts';
 import {ObjectId} from 'mongodb';
-import * as userData from './users.ts';
 import * as helpers from './helpers.ts';
 
 export type StarAPIData = {

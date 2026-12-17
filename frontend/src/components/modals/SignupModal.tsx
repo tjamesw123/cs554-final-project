@@ -1,7 +1,6 @@
-import React, {useState} from 'react';
+import {useState} from 'react';
 import '../../App.css';
 import ReactModal from 'react-modal';
-import { pass } from 'three/tsl';
 import * as helpers from '../../helpers';
 import { register } from '../../auth';
 import axios from 'axios';
@@ -82,7 +81,7 @@ function SignUpModal({isOpen, handleClose} : SignUpModalProps) {
               }
 
               try {
-                  const response = await register(tempUser);
+                  await register(tempUser);
                   setShowSignUpModal(false);
                   handleClose();
               } catch (err) {

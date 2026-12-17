@@ -1,7 +1,7 @@
 import * as THREE from 'three'
-import React, { useRef, useState, useMemo, useEffect, type Ref, type RefObject, useContext, createContext, type MutableRefObject, type ReactNode } from 'react'
-import { Canvas, useFrame, type ThreeElement, type ThreeElements } from '@react-three/fiber'
-import { Instance, InstancedAttribute, Instances} from '@react-three/drei'
+import React, { useRef, useState, useEffect, type RefObject, useContext, createContext, type MutableRefObject, type ReactNode } from 'react'
+import { useFrame, type ThreeElements } from '@react-three/fiber'
+import { Instance, Instances} from '@react-three/drei'
 import type { CameraControls, PositionMesh } from '@react-three/drei'
 
 export function Box(props: ThreeElements['mesh']) {
@@ -46,10 +46,6 @@ export function Sphere(props: ThreeElements['mesh']) {
 import type { Vector3Tuple } from 'three'
 import type { StarData } from './store'
 import type { ObjectId } from 'bson'
-
-interface DataProps {
-  _id: ObjectId, starColor: THREE.Color, position: Vector3Tuple
-}
 
 interface StarsProps {
   data: StarData[]
@@ -103,8 +99,6 @@ export function Star({_id, starColor, color = new THREE.Color(), cameraControlsR
   const ref = useRef<PositionMesh>(null!);
   
   const starRefs = useContext(StarRefsContext);
-
-  const [hovered, setHover] = useState(false);
 
   useEffect(() => {
     if (!starRefs || !ref.current) return;

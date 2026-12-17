@@ -1,4 +1,4 @@
-import {Router, text} from 'express';
+import {Router} from 'express';
 import axios from 'axios';
 const router = Router();
 import * as userData from '../data/users.ts';
@@ -7,11 +7,10 @@ import { searchStars } from '../data/elasticSearch.ts';
 import * as seed from '../data/seed.ts';
 import * as favorites from '../data/favorites.ts';
 import * as helpers from '../data/helpers.ts';
-import express, { type Express, type Request, type Response } from 'express';
+import { type Request, type Response } from 'express';
 
 import fs from 'node:fs';
 import { verifyToken, verifyOptional, checkForCache } from '../middleware.ts';
-import { ObjectId } from 'mongodb';
 import client from '../config/redis.ts';
 const API_URL = "https://asteriastar.com/api/v0/search"
 

@@ -1,4 +1,4 @@
-import express, { type Express, type Request, type Response } from 'express';
+import { type Express, type Request, type Response } from 'express';
 import starRoutes from './star.ts';
 import userRoutes from './user.ts';
 

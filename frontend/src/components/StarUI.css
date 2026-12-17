@@ -5,6 +5,8 @@
   max-width: calc(100vw - 24px);
   z-index: 10;
   color: white;
+  margin: 12px;
+  filter: drop-shadow(var(--shadow));
 }
 
 /* Search input */
@@ -14,6 +16,16 @@
   width: fit-content;
   
   padding: 5px 5px;
+}
+
+.favorites {
+  min-width: 128px;
+  margin: 12px;
+  box-shadow: var(--shadow);
+}
+
+.favesList {
+  overflow-x: hidden;
 }
 
 .star-search label {
@@ -86,7 +98,7 @@
   border-radius: 6px;
   color: white;
   z-index: 11;
-  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow);
   overflow-wrap: anywhere;
 }
 

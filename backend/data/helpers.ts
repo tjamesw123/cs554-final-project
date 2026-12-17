@@ -21,7 +21,7 @@ export const checkUsername = (username: string) => {
     username = checkString(username);
     const alphaNumeric = /^[A-za-z0-9]*$/;
     if (!alphaNumeric.test(username)) throw `${username} must be alphanumeric (letters and numbers only).`
-    checkStringLength(username, 3, 24);
+    checkStringLength(username, 3, 24, false);
     return username;
 };
 
@@ -46,7 +46,7 @@ export const checkId = (theId: ObjectId | string) => {
  */
 export const checkPassword = (password: string) => {
     password = checkString(password);
-    checkStringLength(password, 8, 32);
+    checkStringLength(password, 8, 32, true);
     const numRegex = /\d/;
     const uppercaseRegex = /[A-Z]/;
     const lowercaseRegex = /[a-z]/;
@@ -99,15 +99,16 @@ export const checkEmail = (email: string) => {
 export const checkStringLength = (
     theString: string,
     min: number,
-    max: number
+    max: number,
+    isPass: boolean
 ) => {
     if (!max) {
         if (theString.length < min) {
-            throw `Validation: \"${theString}\" is not a valid length (at least ${min}).`;
+            throw `Validation: ${isPass? "Password" :  + `\"${theString}\"`} is not a valid length (at least ${min}).`;
         }
     }
 
     if (theString.length < min || theString.length > max) {
-        throw `Validation: \"${theString}\" is not a valid length (must be between ${min} and ${max}).`;
+        throw `Validation: ${isPass? "Password" :  + `\"${theString}\"`} is not a valid length (must be between ${min} and ${max}).`;
     }
 };

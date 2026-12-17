@@ -72,9 +72,6 @@ function LoginModal({isOpen, handleClose, setLoggedIn} : LoginModalProps) {
                 "email": helpers.checkEmail(helpers.validateString(email?.value, "email")),
                 "password": helpers.checkPassword(helpers.validateString(password?.value, "password"))
               };
-
-              console.log(tempLoginUser);
-
               try {
                   await login(tempLoginUser);
                   setShowLoginModal(false);

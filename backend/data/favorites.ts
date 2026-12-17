@@ -4,10 +4,11 @@ import * as helpers from './helpers.ts';
 import * as userData from './users.ts';
 import * as starData from './stars.ts'
 
-export type FavoriteData = {
+export type returnedFavoriteData = {
     _id: ObjectId,
     starId: ObjectId,
-    userId: ObjectId
+    userId: ObjectId,
+    name: string
 };
 
 export const getFavsByStarId = async (starId: ObjectId) => {
@@ -92,5 +93,16 @@ export const favoriteStar = async (userId: ObjectId, starId: ObjectId) => {
     if (!insertInfo.acknowledged || !insertInfo.insertedId) {
         throw new Error(`Favorites: Could not add favorite.`);
     }
-    return newFavorite as FavoriteData;
+
+    const returnedFavorite = {
+        userId: cleanUserId,
+        starId: cleanStarId,
+        name: theStar.simbad_common ||
+        theStar.simbad_name ||
+        theStar.gaia_id ||
+        theStar.id_2mass ||
+        'Unnamed Star'
+    }
+    
+    return returnedFavorite as returnedFavoriteData;
 };

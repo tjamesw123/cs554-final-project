@@ -87,7 +87,6 @@ function App() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        setStarFavoritesLoading(true);
 
         const initialData = await getCurrentFavorites();
 
@@ -98,6 +97,7 @@ function App() {
         setStarFavoritesLoading(false);
       }
     };
+    setStarFavoritesLoading(true);
     if (getCurrentUser() != null) {
       fetchData();
     }
@@ -106,7 +106,6 @@ function App() {
 useEffect(() => {
     const fetchData = async () => {
       try {
-        setStarHistoryLoading(true);
 
         const initialData = await getCurrentHistory();
 
@@ -117,6 +116,7 @@ useEffect(() => {
         setStarHistoryLoading(false);
       }
     };
+    setStarHistoryLoading(true);
     if (getCurrentUser() != null) {
       fetchData();
     }
@@ -304,7 +304,7 @@ useEffect(() => {
             <div className='bar'>
               <Leva theme={levaTheme} hideCopyButton fill={true} titleBar={false}/>
             </div>
-            {loading && <div>Loading stars...</div>}
+            {loading && <div className='textdisplay'>Loading stars...</div>}
             
             {/* Display information about the selected star */} 
             <StarSidebar

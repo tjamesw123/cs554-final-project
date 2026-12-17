@@ -63,24 +63,27 @@ function StarSidebar({
       return;
     }
 
+    console.log("GETTING.....");
     getStarData(new ObjectId(starId))
       .then((response) => {
         const star : StarAPIData = response.data.star;
         if (active) {
           setStar(star);
-          if (!starHistory[starHistory.length-1]._id.equals(new ObjectId(starId)) ) {
-            if (starHistory.length >= 25) {
-              updateStarHistory([...starHistory.splice(1), {_id: new ObjectId(starId), name: getStarName(star)}]);
-            } else {
-              updateStarHistory([...starHistory, {_id: new ObjectId(starId), name: getStarName(star)}]);
+          if (starHistory && starHistory.length !== 0) {
+            if (!starHistory[starHistory.length-1]._id.equals(new ObjectId(starId)) ) {
+              if (starHistory.length >= 25) {
+                updateStarHistory([...starHistory.splice(1), {_id: new ObjectId(starId), name: getStarName(star)}]);
+              } else {
+                updateStarHistory([...starHistory, {_id: new ObjectId(starId), name: getStarName(star)}]);
+              }
             }
           }
-          
-          
           setError('');
         }
       })
-      .catch(() => {
+      .catch((err) => {
+        alert(err);
+        console.error("Error JSON:", JSON.stringify(err, Object.getOwnPropertyNames(err)));
         if (active) {
           setError('Star information is unavailable.');
         }

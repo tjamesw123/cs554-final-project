@@ -81,7 +81,7 @@ function SignUpModal({isOpen, handleClose} : SignUpModalProps) {
               }
 
               try {
-                  const response = await register(tempUser);
+                  await register(tempUser);
                   setShowSignUpModal(false);
                   handleClose();
               } catch (err) {

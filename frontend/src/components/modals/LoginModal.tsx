@@ -76,7 +76,7 @@ function LoginModal({isOpen, handleClose, setLoggedIn} : LoginModalProps) {
               console.log(tempLoginUser);
 
               try {
-                  const response = await login(tempLoginUser);
+                  await login(tempLoginUser);
                   setShowLoginModal(false);
                   setLoggedIn(true);
                   handleClose();

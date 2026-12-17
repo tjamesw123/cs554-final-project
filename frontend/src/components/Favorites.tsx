@@ -1,5 +1,4 @@
 import { useState, type RefObject } from 'react';
-import { getCurrentUser } from '../auth.tsx';
 import { CameraControls, PositionMesh} from '@react-three/drei'
 
 import './StarUI.css';
@@ -26,20 +25,10 @@ interface FavoritesProps {
   starRefs: RefObject<StarRefsMap | null>,
   cameraControlsRef: RefObject<CameraControls | null>,
   handleMapStar: (star: StarData) => void,
-  loggedIn: boolean,
   starFavorites: nameAndId[]
 }
 // , favoriteLoading
-function Favorites({data, starRefs, cameraControlsRef, handleMapStar, loggedIn, starFavorites}: FavoritesProps) {
-  // search Elasticsearch when the user is no longer typeing
-  
-  // get the favorites of the user,
-  // for each star id, grab the star and DO NOT grab the description data
-  const currentUser = getCurrentUser();
-  const accessToken = currentUser?.accessToken;
-  // const [starFavorites, updateStarFavorites] = useState<nameAndId[]>([]);
-  const [error, setError] = useState(''); 
-  // const [favoriteLoading, setFavoriteLoading] = useState(true);
+function Favorites({data, starRefs, cameraControlsRef, handleMapStar, starFavorites}: FavoritesProps) {
   return (
     <>
       <details className='favorites'>

@@ -321,7 +321,6 @@ function App() {
               starRefs={starRefs}
               cameraControlsRef={cameraControlsRef}
               handleMapStar={handleMapStar}
-              loggedIn={loggedIn}
               starFavorites={starFavorites}
             />
             : ""}

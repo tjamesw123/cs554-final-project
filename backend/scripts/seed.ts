@@ -2,7 +2,7 @@ import { getElasticClient } from '../config/elasticConnection.ts';
 import { closeConnection } from '../config/mongoConnection.ts';
 import { indexStarsFromMongo } from '../data/elasticSearch.ts';
 import * as seed from '../data/seed.ts';
-import { users } from '../config/mongoCollections.ts';
+import { favorites, users } from '../config/mongoCollections.ts';
 import { ObjectId } from 'mongodb';
 import { createClient } from 'redis';
 
@@ -42,10 +42,13 @@ if (userCollection === undefined) {
 }
 
 /* Clear out Redis cache */
-const client = createClient();
+const client = createClient({
+	url: `redis://${process.env.REDIS_HOST}:${process.env.REDIS_PORT}`
+});
 await client.connect();
 await client.flushAll();
 await client.quit();
+console.log("Flushed redis.");
 
 await userCollection.drop();
 
@@ -58,5 +61,13 @@ const userList = [{
     }];
 
 await userCollection.insertMany(userList);
+
+let favoriteCollection = await favorites();
+if (favoriteCollection === undefined) {
+    throw `Seed: error: favoriteCollection failed to initialize.`;
+}
+
+await favoriteCollection.drop();
+console.log("Clear favorite collection.");
 
 await closeConnection();

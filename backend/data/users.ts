@@ -112,7 +112,6 @@ export const loginUser = async (email: string, password: string) : Promise<UserR
     }
 
     const JWT_SECRET = process.env.JWT_SECRET;
-    console.log(JWT_SECRET);
     if (!JWT_SECRET) {
         throw new Error("JWT secret is not defined");
     }

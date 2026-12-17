@@ -63,7 +63,6 @@ function StarSidebar({
       return;
     }
 
-    console.log("GETTING.....");
     getStarData(new ObjectId(starId))
       .then((response) => {
         const star : StarAPIData = response.data.star;

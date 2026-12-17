@@ -52,6 +52,5 @@ export const starDistanceScale = 5.;
 export const defaultStarColor = new THREE.Color(1*starColorMult, 0.933*starColorMult, 0.894*starColorMult);
 
 export function codeNotFound(c : string) {
-  console.log(c);
   return defaultStarColor;
 }

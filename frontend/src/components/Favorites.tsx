@@ -64,41 +64,9 @@ function Favorites({data, starRefs, cameraControlsRef, handleMapStar, loggedIn, 
             {sNameAndId.name}
           </button>
         );}
-      ) : "Likes information is unavailable."}
+      ) : "Favorites information is unavailable."}
       </div>
     </>)
-  // if (!favoriteLoading) {
-  //   return (
-  //   <>
-  //     <div className='favorites'>
-  //     <h1>Favorites</h1>
-  //     {starFavorites ? starFavorites.map(
-  //       (sNameAndId) => {return (
-  //         <button
-  //           type="button"
-  //           className="counter"
-  //           onClick={() => {
-  //               if (data?.length) {
-  //                 goToStar(
-  //                   sNameAndId._id.toHexString(),
-  //                   starRefs,
-  //                   cameraControlsRef
-  //                 );
-  //                 handleMapStar(data.find((d) => d._id.equals(sNameAndId._id)) ?? data[0]);
-  //               }
-  //             }
-  //           }
-  //         >
-            
-  //         </button>
-  //       );}
-  //     ) : "Likes information is unavailable."}
-  //     </div>
-  //   </>
-  // )
-  // } else {
-  //   return ("");
-  // }
   
 }
 

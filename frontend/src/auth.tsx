@@ -132,6 +132,35 @@ export async function getCurrentFavorites() : Promise<nameAndId[]> {
     return resolvedFavorites;
 }
 
+export async function getCurrentHistory() : Promise<nameAndId[]> {
+    
+    const history = (await getUserHistory()).data.history;
+
+    const resolvedHistory = await Promise.all(
+        history.map(async (s: ObjectId) => {
+        console.log(s);
+        if (s instanceof ObjectId) {
+            const star = (await getStarData(s)).data.star;
+
+            return {
+                name: getStarName(star),
+                _id: s
+            };
+        } else {
+            const star = (await getStarData(new ObjectId(s))).data.star;
+
+            return {
+                name: getStarName(star),
+                _id: new ObjectId(s)
+            };
+        }
+        
+        })
+    );
+    console.log("Done getting current history");
+    return resolvedHistory;
+}
+
 
 export function authHeader() {
     // const userStr = localStorage.getItem('user');

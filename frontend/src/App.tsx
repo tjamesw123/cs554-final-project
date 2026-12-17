@@ -14,9 +14,10 @@ import './App.css'
 import { type StarData } from './store'
 import { Perf } from 'r3f-perf'
 import { ObjectId } from 'bson'
-import { getCurrentFavorites, getCurrentUser, getInitialStarData, getUserHistory, logout, type StarSearchResult } from './auth.tsx'
+import { getCurrentFavorites, getCurrentHistory, getCurrentUser, getInitialStarData, getUserHistory, logout, type StarSearchResult } from './auth.tsx'
 import LoginModal from './components/modals/LoginModal.tsx'
 import SignUpModal from './components/modals/SignupModal.tsx'
+import StarHistory from './components/StarHistory.tsx'
 
 type StarRefsMap = Map<string, PositionMesh>;
 
@@ -79,8 +80,12 @@ function App() {
 
   const [loggedIn, setLoggedIn] = useState<boolean>(getCurrentUser() ? true : false);
   const [starFavorites, updateStarFavorites] = useState<nameAndId[]>([]);
-
   const [starFavoritesLoading, setStarFavoritesLoading] = useState<boolean>(true);
+
+  const [starHistory, updateStarHistory] = useState<nameAndId[]>([]);
+  const [starHistoryLoading, setStarHistoryLoading] = useState<boolean>(true);
+
+  
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -99,6 +104,26 @@ function App() {
       fetchData();
     }
   }, [loggedIn])
+
+useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setStarHistoryLoading(true);
+
+        const initialData = await getCurrentHistory();
+
+        updateStarHistory(initialData);
+      } catch (error) {
+        console.error("Error fetching star history:", error);
+      } finally {
+        setStarHistoryLoading(false);
+      }
+    };
+    if (getCurrentUser() != null) {
+      fetchData();
+    }
+  }, [loggedIn])
+
 
   const [data, setData] = useState<StarData[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -221,7 +246,6 @@ function App() {
                 onSelectStar={handleMapStar}
               /> : ""}
             </Bvh>
-            {/* data.length */}
             <CameraControls ref={cameraControlsRef} />
             <axesHelper args={[5]} />
             {enabledProfiler ? <Perf position={'bottom-right'}/> : ""}
@@ -314,6 +338,8 @@ function App() {
               onClose={handleCloseSidebar}
               updateStarFavorites={updateStarFavorites}
               starFavorites={starFavorites}
+              updateStarHistory={updateStarHistory}
+              starHistory={starHistory}
             />
             {data && starRefs && !starFavoritesLoading ? 
             <Favorites
@@ -323,6 +349,16 @@ function App() {
               handleMapStar={handleMapStar}
               loggedIn={loggedIn}
               starFavorites={starFavorites}
+            />
+            : ""}
+            {data && starRefs && !starHistoryLoading ? 
+            <StarHistory
+              data={data}
+              starRefs={starRefs}
+              cameraControlsRef={cameraControlsRef}
+              handleMapStar={handleMapStar}
+              loggedIn={loggedIn}
+              starHistory={starHistory}
             />
             : ""}
             

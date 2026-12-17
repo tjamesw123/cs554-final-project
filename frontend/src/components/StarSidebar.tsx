@@ -9,6 +9,8 @@ interface StarSidebarProps {
   onClose: () => void;
   starFavorites : nameAndId[];
   updateStarFavorites: Dispatch<SetStateAction<nameAndId[]>>;
+  starHistory : nameAndId[];
+  updateStarHistory : Dispatch<SetStateAction<nameAndId[]>>;
 }
 
 // some numerical fields are stored as strings in MongoDB (should be passed as strings)
@@ -29,12 +31,17 @@ const displayNumber = (
     : 'Unavailable';
 };
 
+
+
+
 function StarSidebar({
   starId,
   navigationMessage,
   onClose,
   updateStarFavorites,
-  starFavorites
+  starFavorites,
+  updateStarHistory,
+  starHistory
 }: StarSidebarProps) {
 
   const [star, setStar] = useState<StarAPIData | null>(null);
@@ -58,8 +65,18 @@ function StarSidebar({
 
     getStarData(new ObjectId(starId))
       .then((response) => {
+        const star : StarAPIData = response.data.star;
         if (active) {
-          setStar(response.data.star);
+          setStar(star);
+          if (!starHistory[starHistory.length-1]._id.equals(new ObjectId(starId)) ) {
+            if (starHistory.length >= 25) {
+              updateStarHistory([...starHistory.splice(1), {_id: new ObjectId(starId), name: getStarName(star)}]);
+            } else {
+              updateStarHistory([...starHistory, {_id: new ObjectId(starId), name: getStarName(star)}]);
+            }
+          }
+          
+          
           setError('');
         }
       })

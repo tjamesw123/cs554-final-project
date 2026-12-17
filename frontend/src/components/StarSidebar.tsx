@@ -149,7 +149,7 @@ function StarSidebar({
         updateStarFavorites(starFavorites.filter((favorite) => favorite._id.toHexString() != starId));
       } else if (String(response.data.starId) === starId) {
         setIsFavorited(true);
-        updateStarFavorites([{_id: new ObjectId(starId), name: ""}, ...starFavorites]);
+        updateStarFavorites([{_id: new ObjectId(starId), name: response.data.name}, ...starFavorites]);
       } else {
         throw new Error('Unexpected favorite response.');
       }
